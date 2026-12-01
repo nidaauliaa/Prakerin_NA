@@ -25,6 +25,7 @@ use App\Http\Controllers\Auth\LupaSandiController;
 use App\Http\Controllers\Admin\ApiTokenController;
 use App\Http\Controllers\BerandaController;
 use App\Http\Controllers\PenilaianPublikController;
+use App\Http\Controllers\PortalPesertaController;
 use App\Http\Controllers\Admin\FormPenilaianController;
 use App\Http\Controllers\Admin\SuratKeteranganController;
 use App\Http\Controllers\LamaranController;
@@ -125,6 +126,9 @@ Route::middleware('auth')->group(function () {
 
     // Semua halaman peserta di bawah ini diblokir sampai sandi awal diganti
     Route::middleware(WajibGantiPassword::class)->group(function () {
+
+        // Jembatan presensi -> Portal Prakerin (Dashboard Peserta: lowongan, riwayat, Surat Keterangan)
+        Route::get('/portal-prakerin', [PortalPesertaController::class, 'masuk'])->name('portal.masuk');
 
         Route::get('/presensi', [AttendanceController::class, 'index'])->name('presensi.index');
         Route::get('/presensi/scan', [AttendanceController::class, 'scan'])->name('presensi.scan');

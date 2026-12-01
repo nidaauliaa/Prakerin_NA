@@ -165,6 +165,8 @@
 <a href="{{ route('presensi.scan') }}" class="btn">📷 Presensi Scan<small>Scan QR ID card untuk absen</small></a>
 <a href="{{ route('laporan.riwayat') }}" class="btn-outline">📝 Riwayat Laporan<small>Lihat laporan harian yang sudah kamu kirim</small></a>
 <button type="button" class="btn-outline" onclick="bukaUpload()">📎 Upload Tugas<small>Kirim tugas dari mentor (jpg, png, pdf, doc, docx; maks 2 MB)</small></button>
+<a href="{{ route('portal.masuk', ['tujuan' => 'surat']) }}" class="btn-outline">📄 Surat Keterangan<small>Buka Portal Prakerin untuk melihat &amp; mengunduh surat keterangan prakerin</small></a>
+<a href="{{ route('portal.masuk') }}" class="btn-outline">🏢 Portal Prakerin<small>Dashboard peserta: lowongan, riwayat, dan profil</small></a>
 
 <div class="card" style="margin-top:16px">
   <b style="font-size:14px">Riwayat Tugas</b>
