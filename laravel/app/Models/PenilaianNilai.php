@@ -10,5 +10,5 @@ class PenilaianNilai extends Model
 
     public $timestamps = false;
 
-    protected $fillable = ['penilaian_id', 'kriteria_id', 'nama_kriteria', 'bobot', 'nilai'];
+    protected $fillable = ['penilaian_id', 'kriteria_id', 'nama_kriteria', 'nilai', 'jawaban_teks'];
 }

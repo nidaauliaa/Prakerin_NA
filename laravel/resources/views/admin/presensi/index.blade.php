@@ -28,7 +28,7 @@
     </div>
     <div class="flex gap-2 shrink-0">
       <a href="{{ route('admin.peserta.create') }}" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg px-4 py-2.5">+ Tambah Anak Magang</a>
-      <button type="button" @click="modal = 'accAll'" @disabled($stat['acc'] === 0) class="bg-gradient-to-r from-purple-600 to-violet-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold rounded-lg px-4 py-2.5">✓ ACC Semua ({{ $stat['acc'] }})</button>
+      <button type="button" @click="modal = 'accAll'" @disabled($stat['acc_lengkap'] === 0) title="Hanya presensi 2 sesi (pagi + sore). Presensi 1 sesi di-ACC manual." class="bg-gradient-to-r from-purple-600 to-violet-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold rounded-lg px-4 py-2.5">✓ Auto ACC ({{ $stat['acc_lengkap'] }})</button>
     </div>
   </div>
 
@@ -150,7 +150,7 @@
                 @case('menunggu_acc')
                   <button type="button" @click="open('catatan', @js($row))" class="rounded-full bg-purple-100 text-purple-700 text-[10px] font-semibold px-2.5 py-1">● Menunggu ACC</button> @break
                 @case('disetujui')
-                  <button type="button" @click="open('catatan', @js($row))" class="rounded-full bg-green-100 text-green-700 text-[10px] font-semibold px-2.5 py-1">✓ Disetujui</button> @break
+                  <button type="button" @click="open('catatan', @js($row))" class="rounded-full bg-green-100 text-green-700 text-[10px] font-semibold px-2.5 py-1">✓ Disetujui{{ ($row['auto_acc'] ?? false) ? ' (otomatis)' : '' }}</button> @break
                 @case('ditolak')
                   <button type="button" @click="open('catatan', @js($row))" class="rounded-full bg-red-100 text-red-600 text-[10px] font-semibold px-2.5 py-1">✕ Ditolak</button> @break
                 @case('belum_absen_pulang')
@@ -250,7 +250,7 @@
       <div class="flex items-center justify-between mt-4">
         <span class="text-[11px] font-semibold">Laporan kegiatan hari ini</span>
         <span x-show="r.catatan_state === 'menunggu_acc'" class="rounded-full bg-purple-100 text-purple-700 text-[10px] font-semibold px-2.5 py-0.5">● Menunggu ACC</span>
-        <span x-show="r.catatan_state === 'disetujui'" class="rounded-full bg-green-100 text-green-700 text-[10px] font-semibold px-2.5 py-0.5">✓ Disetujui</span>
+        <span x-show="r.catatan_state === 'disetujui'" class="rounded-full bg-green-100 text-green-700 text-[10px] font-semibold px-2.5 py-0.5" x-text="r.auto_acc ? '✓ Disetujui (otomatis)' : '✓ Disetujui'">✓ Disetujui</span>
         <span x-show="r.catatan_state === 'ditolak'" class="rounded-full bg-red-100 text-red-600 text-[10px] font-semibold px-2.5 py-0.5">✕ Ditolak</span>
       </div>
       <div class="mt-2 bg-purple-50 border border-purple-100 rounded-xl p-3 text-xs text-slate-700 whitespace-pre-line break-words [overflow-wrap:anywhere] min-h-[80px] max-h-48 overflow-y-auto">
@@ -375,7 +375,7 @@
       <div class="flex items-center justify-between mt-4">
         <span class="text-[11px] font-semibold">Laporan kegiatan hari ini</span>
         <span x-show="r.catatan_state === 'menunggu_acc'" class="rounded-full bg-purple-100 text-purple-700 text-[10px] font-semibold px-2.5 py-0.5">● Menunggu ACC</span>
-        <span x-show="r.catatan_state === 'disetujui'" class="rounded-full bg-green-100 text-green-700 text-[10px] font-semibold px-2.5 py-0.5">✓ Disetujui</span>
+        <span x-show="r.catatan_state === 'disetujui'" class="rounded-full bg-green-100 text-green-700 text-[10px] font-semibold px-2.5 py-0.5" x-text="r.auto_acc ? '✓ Disetujui (otomatis)' : '✓ Disetujui'">✓ Disetujui</span>
         <span x-show="r.catatan_state === 'ditolak'" class="rounded-full bg-red-100 text-red-600 text-[10px] font-semibold px-2.5 py-0.5">✕ Ditolak</span>
       </div>
       <div class="mt-2 bg-purple-50 border border-purple-100 rounded-xl p-3 text-xs text-slate-700 whitespace-pre-line break-words [overflow-wrap:anywhere] min-h-[80px] max-h-48 overflow-y-auto">
@@ -411,14 +411,19 @@
       <input type="hidden" name="tanggal" value="{{ $tanggal->toDateString() }}">
       <input type="hidden" name="departemen" value="{{ request('departemen') }}">
       <input type="hidden" name="q" value="{{ request('q') }}">
-      <h3 class="font-bold text-sm">ACC semua catatan harian?</h3>
+      <h3 class="font-bold text-sm">Auto ACC presensi 2 sesi?</h3>
       <p class="text-xs text-slate-600 mt-2 leading-relaxed">
-        <b>{{ $stat['acc'] }} catatan</b> tanggal {{ $tanggal->translatedFormat('d F Y') }}{{ request('departemen') ? ' (' . request('departemen') . ')' : '' }}
+        <b>{{ $stat['acc_lengkap'] }} presensi 2 sesi</b> (pagi + sore) tanggal {{ $tanggal->translatedFormat('d F Y') }}{{ request('departemen') ? ' (' . request('departemen') . ')' : '' }}
         akan disetujui sekaligus. Peserta yang laporannya belum diisi tidak ikut di-ACC.
       </p>
+      @if($stat['acc_manual'] > 0)
+        <p class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-2 leading-relaxed">
+          {{ $stat['acc_manual'] }} presensi 1 sesi (hanya pagi atau hanya sore) <b>tidak ikut</b>. ACC manual lewat popup Laporan masing-masing peserta.
+        </p>
+      @endif
       <div class="flex justify-end gap-2 mt-4">
         <button type="button" @click="modal = null" class="border border-slate-300 rounded-lg px-4 py-2 text-xs font-semibold">Batal</button>
-        <button type="submit" class="bg-gradient-to-r from-purple-600 to-violet-500 text-white rounded-lg px-4 py-2 text-xs font-semibold">✓ Ya, ACC Semua</button>
+        <button type="submit" class="bg-gradient-to-r from-purple-600 to-violet-500 text-white rounded-lg px-4 py-2 text-xs font-semibold">✓ Ya, Auto ACC</button>
       </div>
     </form>
   </div>

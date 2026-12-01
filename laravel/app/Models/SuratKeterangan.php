@@ -12,7 +12,7 @@ class SuratKeterangan extends Model
 
     protected $fillable = [
         'data_magang_id', 'nomor_surat', 'tanggal_surat', 'penempatan', 'tgl_mulai', 'tgl_selesai',
-        'nilai_akhir', 'predikat', 'jumlah_penilaian', 'status', 'diterbitkan_pada', 'diterbitkan_oleh',
+        'nilai_akhir', 'nilai_maks', 'predikat', 'jumlah_penilaian', 'status', 'diterbitkan_pada', 'diterbitkan_oleh',
     ];
 
     protected $casts = [
@@ -56,10 +56,13 @@ class SuratKeterangan extends Model
         );
     }
 
-    /** "SANGAT BAIK (88,50)" */
+    /** "SANGAT BAIK (34/40)" */
     public function teksNilai(): string
     {
-        return mb_strtoupper((string) $this->predikat) . ' (' . number_format((float) $this->nilai_akhir, 2, ',', '.') . ')';
+        $nilai = rtrim(rtrim(number_format((float) $this->nilai_akhir, 2, ',', '.'), '0'), ',');
+        $maks  = $this->nilai_maks ? '/' . $this->nilai_maks : '';
+
+        return mb_strtoupper((string) $this->predikat) . ' (' . $nilai . $maks . ')';
     }
 
     public static function tanggalIndonesia(Carbon $tanggal): string

@@ -24,6 +24,7 @@ class PresensiController extends Controller
         // Hosting gratis tidak punya cron/CLI, jadi "tutup hari" (presensi 1 sesi -> Menunggu ACC) dan penandaan
         // magang yang sudah lewat dijalankan otomatis saat admin membuka halaman ini (QC-098, QC-108).
         SesiPresensi::tutupHariOtomatis();
+        SesiPresensi::autoAccHari($tanggal); // susul auto-ACC untuk laporan yang masuk sebelum fitur aktif
         DataMagang::tandaiSelesai();
 
         // dataMagang di-eager load: dipakai untuk foto dan tanggal mulai/selesai magang.
@@ -66,6 +67,9 @@ class PresensiController extends Controller
             'alpha'=>$rows->where('status','alpha')->count(),
             'acc'=>$rows->where('catatan_state','menunggu_acc')->count(),
         ];
+        // Tombol Auto ACC hanya menjangkau presensi 2 sesi lengkap; sisanya (1 sesi) wajib ACC manual.
+        $stat['acc_lengkap']=$rows->filter(fn($x)=>$x['catatan_state']==='menunggu_acc' && $x['ada_pagi'] && $x['ada_sore'])->count();
+        $stat['acc_manual']=$stat['acc']-$stat['acc_lengkap'];
 
         if($r->status){
             $rows=$rows->filter(fn($x)=>$r->status==='kosong' ? $x['status']===null : $x['status']===$r->status);
@@ -157,9 +161,11 @@ class PresensiController extends Controller
             'q'=>'nullable|string',
         ]);
 
+        // Auto ACC hanya untuk presensi 2 sesi lengkap (pagi + sore). Presensi 1 sesi (hanya pagi atau hanya sore)
+        // tidak disentuh: HRD harus meng-ACC manual lewat popup Laporan.
         $query=SesiPresensi::with('laporanHarian')
+            ->duaSesi()
             ->whereDate('tanggal',$d['tanggal'])
-            ->where('sesi','sore')
             ->whereHas('user',function($q) use($d){
                 $q->where('peran','peserta')
                   ->when($d['departemen']??null,fn($q,$v)=>$q->whereHas('departemen',fn($dd)=>$dd->where('nama',$v)))
@@ -168,7 +174,7 @@ class PresensiController extends Controller
             ->whereHas('laporanHarian',fn($q)=>$q->whereIn('status_review',['menunggu','disetujui']));
 
         $items=$query->get()->filter(fn($s)=>$s->laporanHarian && $s->laporanHarian->status_review==='menunggu');
-        if($items->isEmpty()) return back()->with('error','Tidak ada catatan yang menunggu ACC.');
+        if($items->isEmpty()) return back()->with('error','Tidak ada presensi 2 sesi yang menunggu ACC. Presensi 1 sesi harus di-ACC manual.');
 
         DB::transaction(function() use($items){
             foreach($items as $s){
@@ -179,7 +185,7 @@ class PresensiController extends Controller
             }
         });
 
-        return back()->with('success',$items->count().' catatan harian disetujui.');
+        return back()->with('success',$items->count().' presensi 2 sesi disetujui otomatis. Presensi 1 sesi tetap menunggu ACC manual.');
     }
 
     public function updateStatus(Request $r)
@@ -367,6 +373,7 @@ class PresensiController extends Controller
             'tanggal_panjang'=>$tgl->translatedFormat('l, d F Y'),
             'status'=>$status,
             'warning'=>(bool)($pagi xor $sore),
+            'auto_acc'=>$catatanState==='disetujui' && $sore?->catatan_approval===SesiPresensi::CATATAN_AUTO_ACC,
             'catatan_admin'=>$log?->catatan,
             'masuk'=>$pagi?->waktu_absen?->format('H:i'),
             'keluar'=>$sore?->waktu_absen?->format('H:i'),

@@ -40,7 +40,7 @@
                                 <a href="{{ route('admin.penilaian.show', $f) }}" class="font-bold text-slate-900 hover:text-brand-blue block">{{ $f->judul }}</a>
                                 <span class="text-[11px] text-slate-400">Dibuat {{ $f->created_at->locale('id')->translatedFormat('j M Y') }}</span>
                             </td>
-                            <td class="p-4 text-slate-700">{{ $f->departemen?->nama ?? 'Semua departemen' }}</td>
+                            <td class="p-4 text-slate-700">{{ $f->peserta_dipilih_count ? $f->peserta_dipilih_count . ' peserta dipilih' : ($f->departemen?->nama ?? 'Semua departemen') }}</td>
                             <td class="p-4 font-bold text-slate-800">{{ $f->kriteria_count }}</td>
                             <td class="p-4 font-bold text-slate-800">{{ $f->penilaian_count }}</td>
                             <td class="p-4">

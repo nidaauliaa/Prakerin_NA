@@ -54,6 +54,7 @@ Route::post('/lowongan/{lowongan}/lamar', [LamaranController::class, 'pilih'])
  
 // Form penilaian (publik, tanpa login): dibuka penilai lewat link yang dibagikan admin
 Route::get('/penilaian/{kode}', [PenilaianPublikController::class, 'tampil'])->name('penilaian.isi');
+Route::get('/penilaian/{kode}/banner', [PenilaianPublikController::class, 'banner'])->name('penilaian.banner');
 Route::post('/penilaian/{kode}', [PenilaianPublikController::class, 'kirim'])->middleware('throttle:10,1')->name('penilaian.kirim');
 
 /*

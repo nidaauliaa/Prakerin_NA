@@ -46,7 +46,10 @@ class ReportController extends Controller
             'status_review' => 'menunggu', // menunggu ACC admin/HRD; hari baru dihitung hadir setelah disetujui
         ]);
 
-        return response()->json(['ok' => true, 'laporanId' => $laporan->id]);
+        // Pagi + sore lengkap dan bersih -> langsung disetujui, tanpa menunggu HRD (lihat prakerin.auto_acc_lengkap).
+        $autoAcc = SesiPresensi::autoAccLengkap($sesiPresensi->user_id, $sesiPresensi->tanggal);
+
+        return response()->json(['ok' => true, 'laporanId' => $laporan->id, 'autoAcc' => $autoAcc]);
     }
 
     // ============ HALAMAN: RIWAYAT LAPORAN ============

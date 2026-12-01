@@ -90,7 +90,8 @@ function kirim() {
       return;
     }
     const w = new Date();
-    $('okWaktu').textContent = `Tercatat ${w.getDate()} ${BULAN_NAMA[w.getMonth()]} ${w.getFullYear()}, ${p2(w.getHours())}:${p2(w.getMinutes())} WIB`;
+    $('okWaktu').textContent = `Tercatat ${w.getDate()} ${BULAN_NAMA[w.getMonth()]} ${w.getFullYear()}, ${p2(w.getHours())}:${p2(w.getMinutes())} WIB`
+      + (d.autoAcc ? ' · Disetujui otomatis' : ' · Menunggu ACC admin');
     $('mOk').style.display = 'flex';
   }).catch(() => {
     $('btnKirim').disabled = false; $('btnKirim').textContent = '➤ Kirim Presensi Pulang';

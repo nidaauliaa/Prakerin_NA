@@ -96,6 +96,11 @@ return [
     // -> presensi ditahan untuk ACC (dugaan titip absen). Tidak pernah memblokir, supaya perangkat kantor bersama aman.
     'perangkat_bersama_cek' => true,
 
+    // Auto-ACC: bila presensi PAGI dan SORE sama-sama ada dan bersih (tidak ditahan karena lokasi mencurigakan,
+    // perangkat bersama, atau di luar jendela waktu) dan laporan harian sudah dikirim, hari itu langsung
+    // disetujui tanpa menunggu HRD. Yang ditahan / hanya satu sesi tetap menunggu ACC manual. false = matikan.
+    'auto_acc_lengkap' => true,
+
     // ---- Surat Balasan Ijin Prakerin (PDF yang diunduh pelamar) ----
     'surat_balasan' => [
         'kota'          => 'Magelang',
@@ -109,12 +114,20 @@ return [
 
     // ---- Penilaian prakerin & Surat Keterangan ----
     'penilaian' => [
-        // [batas bawah nilai, predikat]. Nilai akhir = rata-rata berbobot semua butir (0-100).
+        // Bawaan saat admin membuat form baru (semuanya bisa diubah per form di halaman Buat Form Penilaian).
+        'bagian'     => 'LEMBAR PENILAIAN',   // judul bagian pertanyaan
+        'skala_maks' => 4,                    // pilihan jawaban 1 s/d skala_maks
+        'label_min'  => 'KURANG',             // tulisan di sisi kiri skala (nilai 1)
+        'label_maks' => 'SANGAT BAIK',        // tulisan di sisi kanan skala (nilai tertinggi)
+
+        // Predikat dari TOTAL skor semua pertanyaan skala (bukan rata-rata).
+        // 'min' = batas bawah total. Predikat terendah harus berbatas bawah 0.
+        // Contoh: 10 pertanyaan skala x skala 4 = total maksimal 40.
         'predikat' => [
-            [90, 'Sangat Baik'],
-            [80, 'Baik'],
-            [70, 'Cukup'],
-            [0,  'Kurang'],
+            ['min' => 34, 'label' => 'Sangat Baik', 'kode' => 'SB'],
+            ['min' => 28, 'label' => 'Baik',        'kode' => 'B'],
+            ['min' => 16, 'label' => 'Cukup',       'kode' => 'C'],
+            ['min' => 0,  'label' => 'Kurang',      'kode' => 'K'],
         ],
     ],
 
@@ -125,7 +138,8 @@ return [
         'perusahaan'    => 'PT MEKAR ARMADA JAYA',
         'penandatangan' => 'Bambang Sulistiyo',
         'jabatan'       => 'HC Dev & SHE Manager',
-        'kop'           => true,                    // false = tanpa baris nama perusahaan (kertas sudah berkop)
+        'kop'           => false,                   // false = tanpa baris nama perusahaan (dicetak di kertas berkop)
+        'margin_atas_cm' => 4.5,                    // jarak teks dari tepi atas saat tanpa kop, supaya tidak menimpa kop cetakan kertas. Sesuaikan dengan kertas.
     ],
 
 ];

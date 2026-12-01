@@ -10,7 +10,7 @@
             <div>
                 <h1 class="text-2xl font-extrabold text-slate-900">{{ $form->judul }}</h1>
                 <p class="text-xs text-slate-500 mt-1">
-                    {{ $form->departemen?->nama ?? 'Semua departemen' }} &middot;
+                    {{ $form->pesertaDipilih->count() ? $form->pesertaDipilih->count() . ' peserta dipilih' : ($form->departemen?->nama ?? 'Semua departemen') }} &middot;
                     <span class="font-bold {{ $form->dibuka() ? 'text-emerald-600' : 'text-rose-600' }}">{{ $form->dibuka() ? 'Dibuka' : 'Ditutup' }}</span> &middot;
                     {{ $hasil->count() }} terisi, {{ $sisa }} peserta belum dinilai
                 </p>
@@ -25,6 +25,13 @@
         <span class="font-bold text-slate-600">Link form:</span>
         <input type="text" readonly value="{{ $form->link() }}" onclick="this.select()" class="flex-1 min-w-[16rem] px-3 py-2 bg-slate-50 border border-slate-200 rounded-lg text-slate-600">
         <button type="button" onclick="navigator.clipboard && navigator.clipboard.writeText(@js($form->link())); this.textContent='Tersalin'" class="px-3 py-2 bg-slate-900 hover:bg-brand-blue text-white font-bold rounded-lg transition">Salin</button>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 text-xs text-slate-600">
+        <span class="font-bold">Predikat (total maksimal {{ $form->maksTotal() }}):</span>
+        @foreach ($form->legenda() as $l)
+            <span class="inline-block ml-3">{{ $l['label'] }}{{ $l['kode'] ? " ({$l['kode']})" : '' }}: <strong>{{ $l['rentang'] }}</strong></span>
+        @endforeach
     </div>
 
     <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
@@ -51,7 +58,8 @@
                                 <span class="text-[11px] text-slate-400">{{ $h->jabatan_penilai }}</span>
                             </td>
                             <td class="p-4">
-                                <span class="text-base font-extrabold text-slate-900">{{ number_format($h->nilai_akhir, 2, ',', '.') }}</span>
+                                <span class="text-base font-extrabold text-slate-900">{{ rtrim(rtrim(number_format($h->nilai_akhir, 2, ',', '.'), '0'), ',') }}</span>
+                                @if ($h->nilai_maks) <span class="text-slate-400">/ {{ $h->nilai_maks }}</span> @endif
                                 <span class="ml-1 px-2 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-brand-blue">{{ $h->predikat }}</span>
                             </td>
                             <td class="p-4 text-slate-500">{{ $h->created_at->locale('id')->translatedFormat('j M Y, H:i') }}</td>
@@ -68,17 +76,21 @@
                         </tr>
                         <tr id="rinci-{{ $h->id }}" class="hidden bg-slate-50/70">
                             <td colspan="5" class="px-4 pb-4">
-                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-1 max-w-2xl">
+                                <div class="max-w-2xl">
                                     @foreach ($h->nilai as $n)
-                                        <div class="flex justify-between border-b border-slate-200 py-1">
-                                            <span>{{ $n->nama_kriteria }} <span class="text-slate-400">(bobot {{ $n->bobot }})</span></span>
-                                            <strong class="text-slate-900">{{ $n->nilai }}</strong>
-                                        </div>
+                                        @if ($n->nilai !== null)
+                                            <div class="flex justify-between gap-4 border-b border-slate-200 py-1">
+                                                <span>{{ $n->nama_kriteria }}</span>
+                                                <strong class="text-slate-900 whitespace-nowrap">{{ $n->nilai }} / {{ $form->skala_maks }}</strong>
+                                            </div>
+                                        @else
+                                            <div class="border-b border-slate-200 py-1">
+                                                <span class="block text-slate-500">{{ $n->nama_kriteria }}</span>
+                                                <strong class="text-slate-900 whitespace-pre-line">{{ $n->jawaban_teks ?: '-' }}</strong>
+                                            </div>
+                                        @endif
                                     @endforeach
                                 </div>
-                                @if ($h->catatan)
-                                    <p class="mt-3 text-slate-600"><strong>Catatan penilai:</strong> {{ $h->catatan }}</p>
-                                @endif
                             </td>
                         </tr>
                     @empty
