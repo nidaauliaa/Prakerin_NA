@@ -4,23 +4,36 @@
 
 @section('content')
 <div class="space-y-6">
-    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-            <h1 class="text-2xl font-extrabold text-slate-900">Kelola Lamaran Masuk</h1>
+    <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="min-w-0">
+            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Kelola Lamaran Masuk</h1>
             <p class="text-xs text-slate-500 mt-1">Verifikasi berkas persyaratan SMK vs Diploma/Sarjana dan tindak lanjuti penerimaan.</p>
         </div>
 
-        <form method="GET" class="flex flex-wrap items-center gap-2">
-            <a href="{{ route('admin.lamaran.internal.create') }}" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-brand-blue to-brand-purpleBlue shadow-sm hover:opacity-90 transition flex items-center gap-2">
-                <i class="fa-solid fa-user-plus"></i> Tambah Peserta Internal
+        <form method="GET" class="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
+            <a href="{{ route('admin.lamaran.internal.create') }}"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-brand-blue to-brand-purpleBlue shadow-sm hover:opacity-90 transition inline-flex items-center gap-2 whitespace-nowrap shrink-0">
+                <i class="fa-solid fa-user-plus"></i>
+                <span>Tambah Peserta Internal</span>
             </a>
-            <select name="tipe" onchange="this.form.submit()" class="bg-white border border-slate-300 text-xs font-semibold rounded-xl px-3 py-2 focus:ring-2 focus:ring-brand-blue">
-                <option value="semua" @selected($tipe === 'semua')>Semua Jenjang (SMK &amp; D3/S1)</option>
+
+            <a href="{{ route('admin.penandatangan.index') }}"
+            class="px-3.5 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 transition inline-flex items-center gap-2 whitespace-nowrap shrink-0">
+                <i class="fa-solid fa-signature text-brand-blue"></i>
+                <span>Penandatangan Surat</span>
+            </a>
+
+            <select name="tipe"
+                    onchange="this.form.submit()"
+                    class="bg-white border border-slate-300 text-xs font-semibold text-slate-700 rounded-xl px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-brand-blue whitespace-nowrap shrink-0">
+                <option value="semua" @selected($tipe === 'semua')>Semua Jenjang (SMK & D3/S1)</option>
                 <option value="smk" @selected($tipe === 'smk')>Khusus SMK</option>
                 <option value="kuliah" @selected($tipe === 'kuliah')>Khusus D3 / S1</option>
             </select>
 
-            <select name="status" onchange="this.form.submit()" class="bg-white border border-slate-300 text-xs font-semibold rounded-xl px-3 py-2 focus:ring-2 focus:ring-brand-blue">
+            <select name="status"
+                    onchange="this.form.submit()"
+                    class="bg-white border border-slate-300 text-xs font-semibold text-slate-700 rounded-xl px-3 py-2 pr-8 focus:outline-none focus:ring-2 focus:ring-brand-blue whitespace-nowrap shrink-0">
                 <option value="semua" @selected($status === 'semua')>Semua Status</option>
                 <option value="menunggu" @selected($status === 'menunggu')>Menunggu Approval</option>
                 <option value="diterima" @selected($status === 'diterima')>Diterima</option>
@@ -82,6 +95,10 @@
                                 <span class="px-2 py-0.5 rounded text-[10px] font-bold {{ $badgeStatus[0] }}">{{ $badgeStatus[1] }}</span>
                                 @if ($l->status === 'diterima' && ! $l->suratBalasan)
                                     <span class="block mt-1 text-[10px] font-semibold text-amber-600"><i class="fa-solid fa-triangle-exclamation"></i> Surat belum dibuat</span>
+                                @elseif ($l->status === 'diterima' && ! $l->suratBalasan->sudahDiunggah())
+                                    <span class="block mt-1 text-[10px] font-semibold text-sky-600"><i class="fa-solid fa-upload"></i> Menunggu upload surat TTD</span>
+                                @elseif ($l->status === 'diterima')
+                                    <span class="block mt-1 text-[10px] font-semibold text-emerald-600"><i class="fa-solid fa-circle-check"></i> Surat sudah diunggah</span>
                                 @endif
                             </td>
                             <td class="p-4 text-right">
@@ -260,30 +277,80 @@
                         <label class="block text-[11px] font-semibold text-slate-700 mb-1">Pelaksanaan Selesai <span class="text-rose-500">*</span></label>
                         <input type="date" name="tgl_selesai" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-brand-blue/30 focus:border-brand-blue">
                     </div>
-                    <div class="sm:col-span-2">
-                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Tanggal Induction / Training Introduction (pukul {{ config('prakerin.surat_balasan.jam_induction') }} WIB) <span class="text-rose-500">*</span></label>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Tanggal Induction / Training Introduction <span class="text-rose-500">*</span></label>
                         <input type="date" name="tgl_induction" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-brand-blue/30 focus:border-brand-blue">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Jam Induction (WIB) <span class="text-rose-500">*</span> <span class="font-normal text-slate-400">bawaan 09.00, bisa diubah</span></label>
+                        <input type="text" name="jam_induction" required maxlength="5" inputmode="numeric" pattern="([01]?[0-9]|2[0-3])[.:][0-5][0-9]" placeholder="09.00" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-brand-blue/30 focus:border-brand-blue">
+                    </div>
+
+                    <div class="sm:col-span-2">
+                        <label class="block text-[11px] font-semibold text-slate-700 mb-1">Penandatangan <span class="text-rose-500">*</span>
+                            <a href="{{ route('admin.penandatangan.index') }}" class="font-normal text-brand-blue hover:underline ml-1">kelola nama &amp; gambar TTD</a>
+                        </label>
+                        <select name="penandatangan_id" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-brand-blue/30 focus:border-brand-blue">
+                            <option value="">- Pilih penandatangan -</option>
+                            @foreach ($penandatangan as $pt)
+                                <option value="{{ $pt->id }}">{{ $pt->nama }} - {{ $pt->jabatan }}{{ $pt->aktif ? '' : ' (nonaktif)' }}{{ $pt->punyaTtd() ? '' : ' [belum ada gambar TTD]' }}</option>
+                            @endforeach
+                        </select>
+                        <label class="mt-2 flex items-start gap-2 text-[11px] text-slate-600 leading-relaxed">
+                            <input type="checkbox" name="cetak_ttd" value="1" class="mt-0.5 rounded border-slate-300">
+                            <span>Cetak gambar TTD penandatangan di PDF. <span class="text-slate-400">Biarkan kosong bila surat akan ditandatangani basah + cap (ruang TTD dikosongkan).</span></span>
+                        </label>
                     </div>
                 </div>
 
                 <p class="text-[11px] text-sky-900 leading-relaxed">
                     Nama peserta, NIS/NIM, program studi, dan asal kampus/sekolah diambil otomatis dari data lamaran.
-                    Penandatangan: {{ config('prakerin.surat_balasan.penandatangan') }}, {{ config('prakerin.surat_balasan.jabatan') }}.
+                    Setelah disimpan: unduh PDF, cetak, tanda tangan basah + cap, lalu pindai dan unggah hasilnya.
                 </p>
                 <div class="flex justify-end gap-2">
                     <button type="button" onclick="tampilPanel(null)" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white transition">Batal</button>
                     <button type="submit" class="px-4 py-1.5 rounded-lg text-xs font-bold text-white bg-sky-600 hover:bg-sky-700 transition">Simpan Surat Balasan</button>
                 </div>
             </form>
+
+            <!-- Panel Unggah Surat Balasan yang sudah ditandatangani basah + cap (hasil scan) -->
+            <form id="panelUnggah" method="POST" enctype="multipart/form-data" class="hidden border border-emerald-200 bg-emerald-50 rounded-xl p-4 space-y-3">
+                @csrf
+                <input type="hidden" name="_unggah_lamaran" id="unggahLamaranId">
+                <p class="font-bold text-emerald-900 text-xs"><i class="fa-solid fa-upload mr-1"></i> Unggah Surat Balasan (sudah TTD &amp; cap basah)</p>
+                <p class="text-[11px] text-emerald-900 leading-relaxed">Pindai surat yang sudah ditandatangani dan dicap, simpan sebagai PDF (maks 5 MB), lalu unggah di sini. Setelah diunggah, pelamar bisa mengunduhnya dari Dashboard Peserta.</p>
+
+                <div id="unggahStatus" class="hidden text-[11px] bg-white border border-emerald-200 rounded-lg px-3 py-2 text-slate-700">
+                    <i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>
+                    Sudah diunggah: <strong id="unggahNama"></strong> <span id="unggahPada" class="text-slate-400"></span>
+                    <a id="unggahLihat" href="#" target="_blank" rel="noopener" class="ml-2 text-brand-blue font-bold hover:underline">Lihat</a>
+                </div>
+
+                <input type="file" name="file_surat" id="fileSurat" accept="application/pdf,.pdf" required class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs file:mr-3 file:px-3 file:py-1 file:rounded-md file:border-0 file:bg-slate-100 file:text-[11px] file:font-semibold">
+
+                <div class="flex items-center justify-between gap-2">
+                    <button type="submit" form="formHapusUnggah" id="btnHapusUnggah" class="hidden text-[11px] font-semibold text-rose-600 hover:underline" onclick="return confirm('Hapus berkas yang sudah diunggah?');">Hapus berkas</button>
+                    <span class="flex-1"></span>
+                    <button type="button" onclick="tampilPanel(null)" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white transition">Batal</button>
+                    <button type="submit" class="px-4 py-1.5 rounded-lg text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition">Unggah Surat</button>
+                </div>
+            </form>
+            <form id="formHapusUnggah" method="POST" class="hidden">@csrf @method('DELETE')</form>
         </div>
 
         <div id="footerAksi" class="p-4 bg-slate-50 border-t border-slate-200 flex justify-end space-x-3">
             <button type="button" onclick="closeApplicantModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200 transition">Tutup</button>
             <a id="btnSuratPdf" href="#" target="_blank" rel="noopener" class="hidden px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 transition items-center gap-1">
-                <i class="fa-solid fa-file-pdf text-rose-500"></i> Lihat PDF Surat
+                <i class="fa-solid fa-eye text-slate-500"></i> Pratinjau
+            </a>
+            <a id="btnSuratUnduh" href="#" class="hidden px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-300 hover:bg-slate-100 transition items-center gap-1">
+                <i class="fa-solid fa-file-pdf text-rose-500"></i> Unduh PDF
             </a>
             <button id="btnSurat" type="button" onclick="tampilPanel('surat')" class="hidden px-5 py-2 rounded-xl text-xs font-bold text-white bg-gradient-to-r from-brand-blue to-brand-purpleBlue transition items-center gap-1 shadow-sm">
                 <i class="fa-solid fa-file-signature"></i> <span id="btnSuratLabel">Buat Surat Balasan</span>
+            </button>
+            <button id="btnUnggah" type="button" onclick="tampilPanel('unggah')" class="hidden px-4 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 transition items-center gap-1 shadow-sm">
+                <i class="fa-solid fa-upload"></i> <span id="btnUnggahLabel">Unggah Surat TTD</span>
             </button>
             <button id="btnTolak" type="button" onclick="tampilPanel('tolak')" class="px-4 py-2 rounded-xl text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 transition flex items-center gap-1">
                 <i class="fa-solid fa-xmark"></i> Tolak
@@ -308,7 +375,7 @@
         return '<a href="' + url + '" target="_blank" rel="noopener" class="text-brand-blue font-bold hover:underline">' + label + '</a>';
     }
 
-    const PANEL = { terima: 'panelTerima', tolak: 'panelTolak', surat: 'panelSurat' };
+    const PANEL = { terima: 'panelTerima', tolak: 'panelTolak', surat: 'panelSurat', unggah: 'panelUnggah' };
     const ROMAWI = ['', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI', 'XII'];
     const KODE_NOMOR = @json(config('prakerin.surat_balasan.kode_nomor'));
 
@@ -323,6 +390,17 @@
         const tgl = (f.tanggal_surat.value || '').split('-');
         const bulan = ROMAWI[parseInt(tgl[1], 10)] || '..';
         $('previewNomor').textContent = (f.nomor_surat.value || '...') + '/' + KODE_NOMOR + '/' + bulan + '/' + (tgl[0] || '....');
+    }
+
+    // Isi form surat; kotak centang (cetak_ttd) diatur lewat checked, bukan value.
+    function isiFormSurat(nilai) {
+        const f = $('panelSurat').elements;
+        Object.entries(nilai).forEach(([k, v]) => {
+            const el = f[k];
+            if (!el) return;
+            if (el.type === 'checkbox') el.checked = !!v && v !== '0';
+            else el.value = v;
+        });
     }
 
     function openDetailModal(id) {
@@ -362,11 +440,29 @@
         $('btnSuratLabel').textContent = app.adaSurat ? 'Ubah Surat Balasan' : 'Buat Surat Balasan';
         $('btnSuratPdf').classList.toggle('hidden', !(diterima && app.suratPdf));
         if (app.suratPdf) $('btnSuratPdf').href = app.suratPdf;
+        $('btnSuratUnduh').classList.toggle('hidden', !(diterima && app.suratUnduh));
+        if (app.suratUnduh) $('btnSuratUnduh').href = app.suratUnduh;
         $('mSuratWrap').classList.toggle('hidden', !diterima);
-        $('mSurat').textContent = app.adaSurat ? 'Sudah dibuat' : 'Belum dibuat';
+        $('mSurat').textContent = !app.adaSurat ? 'Belum dibuat'
+            : (app.unggahan ? 'Sudah diunggah (TTD & cap basah)' : 'Data surat dibuat, menunggu upload surat TTD');
         $('panelSurat').action = app.suratUrl;
         $('suratLamaranId').value = app.id;
-        Object.entries(app.surat).forEach(([k, v]) => { if ($('panelSurat').elements[k]) $('panelSurat').elements[k].value = v; });
+        isiFormSurat(app.surat);
+
+        // Panel unggah: hanya setelah data surat dibuat
+        $('btnUnggah').classList.toggle('hidden', !(diterima && app.adaSurat));
+        $('btnUnggahLabel').textContent = app.unggahan ? 'Ganti Surat TTD' : 'Unggah Surat TTD';
+        $('panelUnggah').action = app.suratUnggah;
+        $('unggahLamaranId').value = app.id;
+        $('formHapusUnggah').action = app.suratHapusUnggah;
+        $('fileSurat').value = '';
+        $('unggahStatus').classList.toggle('hidden', !app.unggahan);
+        $('btnHapusUnggah').classList.toggle('hidden', !app.unggahan);
+        if (app.unggahan) {
+            $('unggahNama').textContent = app.unggahan.nama || 'surat.pdf';
+            $('unggahPada').textContent = app.unggahan.pada ? '(' + app.unggahan.pada + ')' : '';
+            $('unggahLihat').href = app.unggahan.lihat;
+        }
         previewNomor();
         $('blokKeputusan').classList.toggle('hidden', menunggu);
         if (!menunggu) {
@@ -410,10 +506,9 @@
         @if ($errors->any() && old('_surat_lamaran'))
             // Validasi form surat gagal: buka lagi modalnya dengan isian yang tadi
             openDetailModal({{ (int) old('_surat_lamaran') }});
-            Object.entries(@json(old())).forEach(([k, v]) => {
-                const el = $('panelSurat').elements[k];
-                if (el && k !== '_token' && k !== '_surat_lamaran') el.value = v;
-            });
+            isiFormSurat(Object.assign({ cetak_ttd: false }, Object.fromEntries(
+                Object.entries(@json(old())).filter(([k]) => k !== '_token' && k !== '_surat_lamaran')
+            )));
             previewNomor();
             tampilPanel('surat');
         @endif

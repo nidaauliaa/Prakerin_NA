@@ -149,12 +149,23 @@
                                     Periode magang: <strong>{{ $tgl($l->tgl_mulai, 'j M Y') }}</strong> s/d <strong>{{ $tgl($l->tgl_selesai, 'j M Y') }}</strong>.
                                 </p>
 
+                                {{-- Jadwal onboarding: diambil dari data surat yang diisi HRD --}}
                                 @if ($l->suratBalasan)
+                                    <div class="mt-3 rounded-lg bg-white/70 border border-emerald-200 px-3 py-2">
+                                        <span class="block text-[10px] font-bold uppercase tracking-wider text-emerald-700"><i class="fa-regular fa-calendar-check mr-1"></i> Onboarding / Training Introduction</span>
+                                        <span class="font-bold">{{ $l->suratBalasan->waktuOnboarding() }}</span>
+                                    </div>
+                                @else
+                                    <p class="mt-2 text-emerald-800/80 italic"><i class="fa-regular fa-calendar mr-1"></i> Jadwal onboarding akan diinformasikan oleh HRD.</p>
+                                @endif
+
+                                {{-- Surat Balasan: hanya bisa diunduh setelah HRD mengunggah berkas yang sudah ditandatangani + cap --}}
+                                @if ($l->suratBalasan?->sudahDiunggah())
                                     <a href="{{ route('pelamar.surat', $l) }}" class="inline-flex items-center gap-2 mt-3 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition shadow-sm">
-                                        <i class="fa-solid fa-file-arrow-down"></i> Unduh Surat Balasan Ijin Prakerin (PDF)
+                                        <i class="fa-solid fa-file-arrow-down"></i> Unduh Surat Balasan Prakerin (PDF)
                                     </a>
                                 @else
-                                    <p class="mt-2 text-emerald-800/80 italic"><i class="fa-regular fa-clock mr-1"></i> Surat balasan ijin prakerin sedang disiapkan HRD. Tombol unduh akan muncul di sini.</p>
+                                    <p class="mt-2 text-emerald-800/80 italic"><i class="fa-regular fa-clock mr-1"></i> Surat Balasan Prakerin akan segera diupload.</p>
                                 @endif
 
                                 @if ($l->dataMagang?->suratKeterangan?->terbit())

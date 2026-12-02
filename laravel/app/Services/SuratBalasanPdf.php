@@ -9,9 +9,13 @@ use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 
 /**
- * Membuat PDF Surat Balasan Ijin Prakerin memakai dompdf.
+ * Membuat PDF Surat Balasan Ijin Prakerin memakai dompdf (untuk HRD: dicetak/diunduh lalu ditandatangani
+ * basah + cap, kemudian hasil scan-nya diunggah kembali lewat admin).
  * Library ada di laravel/lib/dompdf (rilis bawaan dompdf, sudah lengkap dengan dependensinya),
  * jadi tidak perlu `composer require` di hosting.
+ *
+ * Format mengikuti dokumen Word aslinya: A4, margin kiri/kanan 3,175 cm, atas/bawah 2,54 cm, font 10 pt.
+ * Verdana tidak tersedia di dompdf; DejaVu Sans (bawaan dompdf) adalah padanan terdekatnya.
  */
 class SuratBalasanPdf
 {
@@ -19,7 +23,7 @@ class SuratBalasanPdf
     {
         require_once base_path('lib/dompdf/autoload.inc.php');
 
-        $surat->loadMissing('lamaran');
+        $surat->loadMissing('lamaran', 'penandatangan');
 
         $cache = storage_path('framework/dompdf');
         if (! is_dir($cache)) {
@@ -28,16 +32,21 @@ class SuratBalasanPdf
 
         $options = new Options();
         $options->set('isRemoteEnabled', false);
-        $options->set('defaultFont', 'Helvetica');
+        $options->set('defaultFont', 'DejaVu Sans');
         $options->set('chroot', base_path());
         $options->set('tempDir', is_writable($cache) ? $cache : sys_get_temp_dir());
         $options->set('fontCache', is_writable($cache) ? $cache : sys_get_temp_dir());
 
+        // Gambar TTD hanya dicetak kalau HRD mencentang opsinya (default: kosong, karena TTD basah + cap).
+        $ttd = $surat->cetak_ttd ? $surat->penandatangan?->ttdDataUri() : null;
+
         $html = view('surat.balasan-prakerin', [
-            'surat'    => $surat,
-            'lamaran'  => $surat->lamaran,
-            'cfg'      => config('prakerin.surat_balasan'),
-            'tanggal'  => fn ($d) => SuratBalasan::tanggalIndonesia($d),
+            'surat'        => $surat,
+            'lamaran'      => $surat->lamaran,
+            'kota'         => config('prakerin.surat_balasan.kota', 'Magelang'),
+            'penandatangan' => $surat->dataPenandatangan(),
+            'ttdUri'       => $ttd,
+            'tanggal'      => fn ($d) => SuratBalasan::tanggalIndonesia($d),
         ])->render();
 
         $pdf = new Dompdf($options);

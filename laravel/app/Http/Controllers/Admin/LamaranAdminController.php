@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\DataMagang;
 use App\Models\Departemen;
 use App\Models\Lamaran;
+use App\Models\Penandatangan;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -47,6 +48,8 @@ class LamaranAdminController extends Controller
             'tipe'       => $tipe,
             'status'     => $status,
             'departemen' => DB::table('departemen')->orderBy('nama')->get(['id', 'nama']),
+            // Pilihan penandatangan di form Surat Balasan
+            'penandatangan' => Penandatangan::orderByDesc('aktif')->orderBy('nama')->get(),
         ]);
     }
 
@@ -279,7 +282,19 @@ class LamaranAdminController extends Controller
                 'tgl_mulai'        => ($l->suratBalasan?->tgl_mulai ?? $l->tgl_mulai)->toDateString(),
                 'tgl_selesai'      => ($l->suratBalasan?->tgl_selesai ?? $l->tgl_selesai)->toDateString(),
                 'tgl_induction'    => ($l->suratBalasan?->tgl_induction ?? $l->tgl_mulai)->toDateString(),
+                // Jam induction: bawaan 09.00, tetap bisa diubah HRD
+                'jam_induction'    => $l->suratBalasan?->jam_induction ?? config('prakerin.surat_balasan.jam_induction', '09.00'),
+                'penandatangan_id' => $l->suratBalasan?->penandatangan_id ?? $this->penandatanganBawaan(),
+                'cetak_ttd'        => (bool) $l->suratBalasan?->cetak_ttd,
             ],
+            'suratUnduh'    => $l->suratBalasan ? route('admin.lamaran.surat.pdf', [$l, 'unduh' => 1]) : null,
+            'suratUnggah'   => route('admin.lamaran.surat.unggah', $l),
+            'suratHapusUnggah' => route('admin.lamaran.surat.hapus-unggahan', $l),
+            'unggahan'      => $l->suratBalasan?->sudahDiunggah() ? [
+                'nama'  => $l->suratBalasan->file_ttd_nama,
+                'pada'  => $l->suratBalasan->file_ttd_diunggah_pada?->translatedFormat('d M Y, H:i'),
+                'lihat' => route('admin.lamaran.surat.berkas', $l),
+            ] : null,
             'adaSurat'      => (bool) $l->suratBalasan,
             'berkas'        => [
                 'foto'  => $l->foto_pas ? route('admin.lamaran.berkas', [$l, 'foto']) : null,
@@ -287,6 +302,14 @@ class LamaranAdminController extends Controller
                 'surat' => $l->surat_permohonan_path ? route('admin.lamaran.berkas', [$l, 'surat']) : null,
             ],
         ];
+    }
+
+    private ?int $penandatanganBawaanId = null;
+
+    /** Penandatangan aktif pertama: usulan awal di form surat baru. */
+    private function penandatanganBawaan(): ?int
+    {
+        return $this->penandatanganBawaanId ??= Penandatangan::where('aktif', true)->orderBy('id')->value('id');
     }
 
     /** ID admin dari tabel `admins` (kosong kalau login lewat guard lain). */

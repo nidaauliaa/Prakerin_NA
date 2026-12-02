@@ -35,6 +35,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\LamaranAdminController;
 use App\Http\Controllers\Admin\LowonganAdminController;
 use App\Http\Controllers\Admin\SuratBalasanController;
+use App\Http\Controllers\Admin\PenandatanganController;
 use App\Http\Controllers\Admin\LamaranInternalController;
 use App\Http\Controllers\Admin\ProfilAdminController;
 use App\Http\Controllers\Pelamar\DashboardController as PelamarDashboardController;
@@ -47,12 +48,12 @@ use App\Http\Controllers\Pelamar\ProfilController as PelamarProfilController;
 |--------------------------------------------------------------------------
 */
 Route::get('/', [BerandaController::class, 'index'])->name('beranda');
- 
+
 // Langkah 1: tombol "Kirim Lamaran" di modal (hanya periode) -> login / form data
 Route::post('/lowongan/{lowongan}/lamar', [LamaranController::class, 'pilih'])
     ->middleware('throttle:10,1')
     ->name('lamaran.pilih');
- 
+
 // Form penilaian (publik, tanpa login): dibuka penilai lewat link yang dibagikan admin
 Route::get('/penilaian/{kode}', [PenilaianPublikController::class, 'tampil'])->name('penilaian.isi');
 Route::get('/penilaian/{kode}/banner', [PenilaianPublikController::class, 'banner'])->name('penilaian.banner');
@@ -70,7 +71,7 @@ Route::prefix('prakerin')->name('pelamar.')->group(function () {
     Route::post('/daftar', [PelamarAuthController::class, 'register'])->middleware('throttle:5,1')->name('register.store');
     Route::post('/logout', [PelamarAuthController::class, 'logout'])->name('logout');
 });
- 
+
 // Dashboard peserta (wajib login pelamar): profil, riwayat, notifikasi, surat balasan, foto profil
 Route::prefix('prakerin')->name('pelamar.')->middleware(WajibLoginPelamar::class)->group(function () {
     Route::get('/ganti-password', [PelamarPasswordController::class, 'tampil'])->name('password.ganti');
@@ -91,7 +92,7 @@ Route::middleware(WajibLoginPelamar::class)->group(function () {
     Route::post('/lamaran', [LamaranController::class, 'store'])->middleware('throttle:5,1')->name('lamaran.store');
     Route::post('/lamaran/konfirmasi', [LamaranController::class, 'konfirmasi'])->middleware('throttle:5,1')->name('lamaran.konfirmasi');
 });
- 
+
 /*
 |--------------------------------------------------------------------------
 | LANDING ABSENSI (lama, dipindah dari '/')
@@ -240,8 +241,8 @@ Route::prefix('admin')
         Route::get('/peserta/import', fn () => view('admin.peserta.import'))->name('peserta.import.form');
         Route::get('/peserta/create', [PesertaController::class, 'create'])->name('peserta.create');
         Route::post('/peserta', [PesertaController::class, 'store'])->name('peserta.store');
-        Route::get('/peserta/{peserta}/edit', [PesertaController::class, 'edit'])->name('peserta.edit');   
-        Route::put('/peserta/{peserta}', [PesertaController::class, 'update'])->name('peserta.update');    
+        Route::get('/peserta/{peserta}/edit', [PesertaController::class, 'edit'])->name('peserta.edit');
+        Route::put('/peserta/{peserta}', [PesertaController::class, 'update'])->name('peserta.update');
         // Foto pas, CV, dan surat permohonan: hanya admin
         Route::get('/peserta/{peserta}/berkas/{jenis}', [PesertaController::class, 'berkas'])
             ->where('jenis', 'foto|cv|surat')->name('peserta.berkas');
@@ -257,7 +258,7 @@ Route::prefix('admin')
 
         // Dashboard admin
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
-        
+
         // Lamaran Masuk
         Route::get('/lamaran', [LamaranAdminController::class, 'index'])->name('lamaran.index');
 
@@ -274,7 +275,19 @@ Route::prefix('admin')
         // Surat Balasan Ijin Prakerin (dibuat HRD setelah menerima lamaran)
         Route::post('/lamaran/{lamaran}/surat-balasan', [SuratBalasanController::class, 'simpan'])->name('lamaran.surat.simpan');
         Route::get('/lamaran/{lamaran}/surat-balasan/pdf', [SuratBalasanController::class, 'pdf'])->name('lamaran.surat.pdf');
-        
+
+        // Upload surat yang sudah ditandatangani basah + cap (hasil scan)
+        Route::post('/lamaran/{lamaran}/surat-balasan/unggah', [SuratBalasanController::class, 'unggah'])->name('lamaran.surat.unggah');
+        Route::get('/lamaran/{lamaran}/surat-balasan/berkas', [SuratBalasanController::class, 'berkas'])->name('lamaran.surat.berkas');
+        Route::delete('/lamaran/{lamaran}/surat-balasan/unggah', [SuratBalasanController::class, 'hapusUnggahan'])->name('lamaran.surat.hapus-unggahan');
+
+        // Penandatangan surat (nama, jabatan, gambar TTD)
+        Route::get('/penandatangan', [PenandatanganController::class, 'index'])->name('penandatangan.index');
+        Route::post('/penandatangan', [PenandatanganController::class, 'store'])->name('penandatangan.store');
+        Route::put('/penandatangan/{penandatangan}', [PenandatanganController::class, 'update'])->name('penandatangan.update');
+        Route::delete('/penandatangan/{penandatangan}', [PenandatanganController::class, 'destroy'])->name('penandatangan.destroy');
+        Route::get('/penandatangan/{penandatangan}/ttd', [PenandatanganController::class, 'ttd'])->name('penandatangan.ttd');
+
         // Penilaian: buat form (link dibagikan ke penilai) + lihat hasil isian
         Route::get('/penilaian', [FormPenilaianController::class, 'index'])->name('penilaian.index');
         Route::get('/penilaian/buat', [FormPenilaianController::class, 'create'])->name('penilaian.create');

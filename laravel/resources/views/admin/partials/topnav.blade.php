@@ -9,7 +9,8 @@
 
     $aktif = [
         'dashboard' => request()->routeIs('admin.dashboard'),
-        'lamaran'   => request()->routeIs('admin.lamaran.*'),
+        // Halaman "Penandatangan Surat" dibuka dari Lamaran Masuk, jadi menu yang menyala tetap Lamaran Masuk
+        'lamaran'   => request()->routeIs('admin.lamaran.*', 'admin.penandatangan.*'),
         'lowongan'  => request()->routeIs('admin.lowongan.*'),
         'penilaian' => request()->routeIs('admin.penilaian.*', 'admin.surat-keterangan.*'),
     ];

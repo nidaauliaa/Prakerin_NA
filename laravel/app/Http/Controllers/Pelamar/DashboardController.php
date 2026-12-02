@@ -5,11 +5,11 @@ namespace App\Http\Controllers\Pelamar;
 use App\Http\Controllers\Controller;
 use App\Models\Lamaran;
 use App\Models\SuratKeterangan;
-use App\Services\SuratBalasanPdf;
 use App\Services\SuratKeteranganPdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Validator;
 
 /** Dashboard peserta: profil, riwayat lamaran, notifikasi, dan unduh surat balasan. */
@@ -103,13 +103,21 @@ class DashboardController extends Controller
         return back()->with('sukses_foto', 'Foto profil berhasil diperbarui.');
     }
 
-    /** Unduh surat balasan ijin prakerin (PDF) -- hanya untuk lamaran milik sendiri yang sudah diterima. */
+    /**
+     * Unduh Surat Balasan Ijin Prakerin -- hanya milik sendiri, sudah diterima, dan HRD sudah mengunggah
+     * berkas yang ditandatangani basah + cap. (PDF buatan sistem hanya untuk HRD, bukan untuk pelamar.)
+     */
     public function suratBalasan(Lamaran $lamaran)
     {
         abort_unless((int) $lamaran->pelamar_id === (int) Auth::guard('pelamar')->id(), 404);
-        abort_unless($lamaran->status === 'diterima' && $lamaran->suratBalasan, 404);
 
-        return SuratBalasanPdf::respons($lamaran->suratBalasan);
+        $surat = $lamaran->suratBalasan;
+        abort_unless($lamaran->status === 'diterima' && $surat?->sudahDiunggah(), 404);
+        abort_unless(Storage::disk('local')->exists($surat->file_ttd_path), 404);
+
+        $nama = 'Surat-Balasan-Prakerin-' . (Str::slug($lamaran->nama) ?: 'peserta') . '.pdf';
+
+        return response()->download(Storage::disk('local')->path($surat->file_ttd_path), $nama, ['Content-Type' => 'application/pdf']);
     }
 
     /** Unduh Surat Keterangan selesai prakerin (PDF) -- hanya milik sendiri dan sudah diterbitkan HRD. */
