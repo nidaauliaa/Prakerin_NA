@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <title>Surat Keterangan Prakerin - {{ $surat->dataMagang->nama }}</title>
 <style>
-    @page { margin: {{ empty($cfg['kop']) ? (float) ($cfg['margin_atas_cm'] ?? 2.2) : 2.2 }}cm 2.5cm 2cm 2.5cm; }
+    @php $mg = ($cfg['margin_inci'] ?? []) + ['atas' => 1, 'bawah' => 1, 'kiri' => 1.25, 'kanan' => 1.25]; @endphp
+    @page { margin: {{ (float) $mg['atas'] }}in {{ (float) $mg['kanan'] }}in {{ (float) $mg['bawah'] }}in {{ (float) $mg['kiri'] }}in; }
     body { font-family: Helvetica, Arial, sans-serif; font-size: 11pt; line-height: 1.45; color: #000; }
     p { margin: 0 0 10px 0; text-align: justify; }
     .kop { text-align: center; border-bottom: 2px solid #000; padding-bottom: 6px; margin-bottom: 18px; }

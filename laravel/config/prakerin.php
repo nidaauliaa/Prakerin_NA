@@ -139,7 +139,9 @@ return [
         'penandatangan' => 'Bambang Sulistiyo',
         'jabatan'       => 'HC Dev & SHE Manager',
         'kop'           => false,                   // false = tanpa baris nama perusahaan (dicetak di kertas berkop)
-        'margin_atas_cm' => 4.5,                    // jarak teks dari tepi atas saat tanpa kop, supaya tidak menimpa kop cetakan kertas. Sesuaikan dengan kertas.
+        // Margin halaman PDF dalam INCI (A4). Bila dicetak di kertas berkop, pastikan 'atas' cukup lebar
+        // supaya teks tidak menimpa kop yang sudah tercetak di kertas.
+        'margin_inci'   => ['atas' => 1, 'bawah' => 1, 'kiri' => 1.25, 'kanan' => 1.25],
     ],
 
 ];
