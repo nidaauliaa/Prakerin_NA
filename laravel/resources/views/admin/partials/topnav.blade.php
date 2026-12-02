@@ -23,24 +23,20 @@
     $mOff = 'px-3 py-1.5 rounded-lg text-slate-600 bg-slate-100 whitespace-nowrap';
 @endphp
 
-<style>html{scrollbar-gutter:stable}</style>
+<style>
+    html{scrollbar-gutter:stable}
+    /* Header admin selalu memakai font & ikon yang sama, apa pun layout halamannya (portal / absensi) */
+    .nav-adm{font-family:'Plus Jakarta Sans',sans-serif}
+    .custom-scrollbar::-webkit-scrollbar{height:6px;width:6px}
+    .custom-scrollbar::-webkit-scrollbar-track{background:#f1f5f9}
+    .custom-scrollbar::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px}
+</style>
 <!-- HEADER DASHBOARD ADMIN (MATCHED WITH LANDING PAGE BRANDING) -->
-<header class="sticky top-0 z-40 bg-white border-b border-slate-200/80 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+<header class="nav-adm sticky top-0 z-40 bg-white border-b border-slate-200/80 shadow-sm">
+    <div class="w-full px-3 sm:px-4 lg:px-5 h-20 flex items-center justify-between gap-4">
 
-        <div class="flex items-center gap-3">
-            @if (! empty($denganSidebar))
-                {{-- Hanya di halaman absensi: buka/tutup sidebar (fungsi toggleSidebar ada di layouts.admin) --}}
-                <button type="button" onclick="toggleSidebar()" aria-label="Buka atau tutup menu" title="Menu"
-                        class="w-9 h-9 rounded-lg flex items-center justify-center text-slate-600 hover:bg-slate-100">
-                    <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
-                </button>
-            @else
-                {{-- Penyeimbang selebar tombol menu, supaya posisi logo New Armada SAMA di semua halaman admin --}}
-                <span class="w-9 h-9 shrink-0" aria-hidden="true"></span>
-            @endif
-
-            <!-- BRAND LOGO -->
+        <div class="flex items-center gap-3 shrink-0">
+            <!-- BRAND LOGO (mepet kiri) -->
             <a href="{{ route('admin.dashboard') }}" class="flex items-center space-x-3">
                 <div class="flex flex-col">
                     <span class="text-xl sm:text-2xl font-black tracking-tight text-brand-red leading-none">
@@ -52,6 +48,17 @@
                     Admin Portal
                 </span>
             </a>
+
+            @if (! empty($denganSidebar))
+                {{-- Hanya di halaman absensi: buka/tutup sidebar (fungsi toggleSidebar ada di layouts.admin) --}}
+                <button type="button" onclick="toggleSidebar()" aria-label="Buka atau tutup menu" title="Menu"
+                        class="w-9 h-9 rounded-lg flex items-center justify-center text-slate-600 hover:bg-slate-100">
+                    <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+                </button>
+            @else
+                {{-- Penyeimbang selebar tombol menu, supaya posisi menu tengah SAMA di semua halaman admin --}}
+                <span class="w-9 h-9 shrink-0" aria-hidden="true"></span>
+            @endif
         </div>
 
         <!-- NAVIGATION TABS -->
@@ -77,7 +84,7 @@
         </nav>
 
         <!-- FOTO PROFIL + MENU (nama lengkap, ubah foto, keluar) -->
-        <div class="relative" id="menuAdminWrap">
+        <div class="relative shrink-0" id="menuAdminWrap">
             <button type="button" id="btnMenuAdmin" aria-haspopup="true" aria-expanded="false" title="Menu akun"
                     class="flex items-center space-x-3 rounded-xl px-2 py-1.5 hover:bg-slate-50 transition focus:outline-none">
                 <span class="w-9 h-9 shrink-0 rounded-full overflow-hidden shadow-sm bg-gradient-to-tr from-brand-blue to-brand-purpleBlue text-white flex items-center justify-center font-bold text-xs">
@@ -121,7 +128,7 @@
 </header>
 
 <!-- MOBILE NAVIGATION -->
-<div class="md:hidden bg-white border-b border-slate-200 px-4 py-2 flex space-x-2 overflow-x-auto custom-scrollbar text-xs">
+<div class="nav-adm md:hidden bg-white border-b border-slate-200 px-3 py-2 flex space-x-2 overflow-x-auto custom-scrollbar text-xs">
     <a href="{{ route('admin.dashboard') }}" class="{{ $aktif['dashboard'] ? $mOn : $mOff }}">Dashboard</a>
     <a href="{{ route('admin.lamaran.index') }}" class="{{ $aktif['lamaran'] ? $mOn : $mOff }}">Lamaran{{ $lamaranPending > 0 ? " ($lamaranPending)" : '' }}</a>
     <a href="{{ route('admin.lowongan.index') }}" class="{{ $aktif['lowongan'] ? $mOn : $mOff }}">Lowongan</a>

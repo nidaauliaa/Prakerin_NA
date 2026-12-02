@@ -24,6 +24,9 @@
 <meta name="csrf-token" content="{{ csrf_token() }}">
 <title>@yield('title', 'Admin Presensi') — New Armada Group</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- Dipakai header admin (topnav) agar tampilannya sama dengan halaman portal lain -->
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <script src="https://cdn.tailwindcss.com"></script>
 <script>tailwind.config={theme:{extend:{fontFamily:{sans:['Inter','sans-serif']},colors:{brand:{blue:'#3b82f6',purpleBlue:'#6366f1',red:'#e11d48',dark:'#0f172a',lightBg:'#f8fafc'}}}}}</script>
 <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>

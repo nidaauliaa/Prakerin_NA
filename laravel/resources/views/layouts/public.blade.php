@@ -45,9 +45,9 @@
 
     <!-- HEADER / NAVIGATION -->
     <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+        <div class="w-full px-3 sm:px-4 lg:px-5 h-20 flex items-center justify-between gap-4">
             <!-- Brand Logo -->
-            <div class="flex items-center space-x-3">
+            <div class="flex items-center space-x-3 shrink-0">
                 <div class="flex flex-col">
                     <span class="text-2xl font-black tracking-tight text-brand-red leading-none">new <span class="text-brand-blue">armada</span></span>
                     <span class="text-[10px] font-bold text-slate-500 tracking-widest uppercase mt-1">PT Mekar Armada Jaya</span>
@@ -63,29 +63,38 @@
                 <a href="{{ route('beranda') }}#kontak" class="hover:text-brand-blue transition-colors py-2">Kontak</a>
             </nav>
 
-            <!-- Action Button -->
-            <div class="flex items-center space-x-3">
+            <!-- Action Button (mepet kanan) -->
+            <div class="flex items-center space-x-3 shrink-0">
                 @auth('pelamar')
                     @php
                         $plm     = auth('pelamar')->user();
                         $plmFoto = $plm->fotoPath() ? route('pelamar.foto', ['v' => $plm->updated_at?->timestamp]) : null;
                     @endphp
-                    <span class="hidden xl:inline text-sm font-medium text-slate-600">Halo, {{ $plm->nama_depan }}</span>
-
-                    <a href="{{ route('pelamar.dashboard') }}" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full text-sm font-semibold text-white bg-brand-blue hover:bg-brand-darkBlue shadow-sm shadow-blue-500/20 transition">
-                        <i class="fa-solid fa-gauge-high text-xs"></i>
-                        <span class="hidden sm:inline">Dashboard Peserta</span><span class="sm:hidden">Dashboard</span>
+                    <a href="{{ route('pelamar.dashboard') }}"
+                    class="group inline-flex items-center gap-2.5 h-11 px-3.5 sm:px-4 rounded-xl text-xs sm:text-[13px] font-bold text-brand-blue bg-sky-50/90 border border-sky-200/90 hover:bg-brand-blue hover:text-white hover:border-brand-blue shadow-xs transition-all duration-200 whitespace-nowrap">
+                        <span class="w-7 h-7 rounded-lg bg-white group-hover:bg-white/15 text-brand-blue group-hover:text-white flex items-center justify-center shadow-2xs transition-colors shrink-0">
+                            <i class="fa-solid fa-gauge-high text-xs"></i>
+                        </span>
+                        <span class="hidden sm:inline">Dashboard Peserta</span>
+                        <span class="sm:hidden">Dashboard</span>
                     </a>
 
                     <!-- Foto profil + menu (nama lengkap, ubah foto, keluar) -->
                     <div class="relative" id="menuProfilWrap">
                         <button type="button" id="btnMenuProfil" aria-haspopup="true" aria-expanded="false" title="Menu akun"
-                                class="block w-11 h-11 rounded-full overflow-hidden ring-2 ring-white shadow-md hover:ring-blue-200 transition focus:outline-none focus:ring-blue-300">
-                            @if ($plmFoto)
-                                <img src="{{ $plmFoto }}" alt="Foto profil {{ $plm->nama_depan }}" class="w-full h-full object-cover">
-                            @else
-                                <span class="w-full h-full flex items-center justify-center bg-gradient-to-tr from-brand-blue to-indigo-500 text-white font-bold">{{ $plm->inisial }}</span>
-                            @endif
+                                class="flex items-center space-x-3 rounded-xl px-2 py-1.5 hover:bg-slate-50 transition focus:outline-none">
+                            <span class="w-9 h-9 shrink-0 rounded-full overflow-hidden shadow-sm bg-gradient-to-tr from-brand-blue to-indigo-500 text-white flex items-center justify-center font-bold text-xs">
+                                @if ($plmFoto)
+                                    <img src="{{ $plmFoto }}" alt="Foto profil {{ $plm->nama_depan }}" class="w-full h-full object-cover">
+                                @else
+                                    {{ $plm->inisial }}
+                                @endif
+                            </span>
+                            <span class="hidden sm:block text-left text-xs">
+                                <span class="block font-bold text-slate-900 leading-tight">{{ $plm->nama }}</span>
+                                <span class="block text-[11px] text-slate-400">{{ $plm->email }}</span>
+                            </span>
+                            <i class="fa-solid fa-chevron-down text-[10px] text-slate-400"></i>
                         </button>
 
                         <div id="menuProfil" class="hidden absolute right-0 mt-2 w-64 bg-white border border-slate-200 rounded-2xl shadow-xl py-2 z-50">
@@ -147,42 +156,17 @@
                     </p>
                 </div>
 
-                <!-- Sosial Media -->
-                <div class="md:col-span-2 space-y-2">
-                    <h4 class="text-white font-bold text-sm uppercase tracking-wider">Sosial Media</h4>
-                    <ul class="space-y-1.5 text-sm text-slate-400">
-                        <li>
-                            <a href="https://wa.me/6281217609906" class="inline-flex items-center gap-1.5 hover:text-white hover:underline transition" target="_blank" rel="noopener noreferrer">
-                                <i class="fa-brands fa-whatsapp"></i> WhatsApp
-                            </a>
-                        </li>
-                        <li>
-                            <a href="mailto:prakerin.maj@gmail.com" class="inline-flex items-center gap-1.5 hover:text-white hover:underline transition">
-                                <i class="fa-regular fa-envelope"></i> Email
-                            </a>
-                        </li>
-                        <li>
-                            <a href="https://www.instagram.com/newarmada.id/" class="inline-flex items-center gap-1.5 hover:text-white hover:underline transition" target="_blank" rel="noopener noreferrer">
-                                <i class="fa-brands fa-instagram"></i> Instagram
-                            </a>
-                        </li>
-                        <li>
-                            <a href="https://www.youtube.com/@newarmada" class="inline-flex items-center gap-1.5 hover:text-white hover:underline transition" target="_blank" rel="noopener noreferrer">
-                                <i class="fa-brands fa-youtube"></i> YouTube
-                            </a>
-                        </li>
-                        <li>
-                            <a href="https://www.linkedin.com/company/newarmada/" class="inline-flex items-center gap-1.5 hover:text-white hover:underline transition" target="_blank" rel="noopener noreferrer">
-                                <i class="fa-brands fa-linkedin"></i> LinkedIn
-                            </a>
-                        </li>
-                    </ul>
+                <!-- Kontak -->
+                <div class="md:col-span-3 space-y-2">
+                    <h4 class="text-white font-bold text-sm uppercase tracking-wider">Kontak</h4>
+                    <p class="text-sm text-slate-400">+6281217609906</p>
+                    <p class="text-sm text-slate-400">prakerin.maj@gmail.com</p>
                 </div>
 
                 <!-- Alamat -->
-                <div class="md:col-span-4 space-y-2">
+                <div class="md:col-span-3 space-y-2">
                     <h4 class="text-white font-bold text-sm uppercase tracking-wider">Alamat</h4>
-                    <p class="text-sm text-slate-400 leading-relaxed">
+                    <p class="text-sm text-slate-400">
                         Jl. Mayjen Bambang Soegeng No.7, Kedungdowo, Mertoyudan, Kec. Mertoyudan, Kabupaten Magelang, Jawa Tengah 56172.
                     </p>
                 </div>
@@ -194,8 +178,6 @@
                         <li><a href="{{ route('beranda') }}#beranda" class="hover:text-white transition">Beranda</a></li>
                         <li><a href="{{ route('beranda') }}#lowongan" class="hover:text-white transition">Lowongan</a></li>
                         <li><a href="{{ route('beranda') }}#profil" class="hover:text-white transition">Tentang</a></li>
-                        <li><a href="{{ route('beranda') }}#galeri" class="hover:text-white transition">Galeri</a></li>
-                        <li><a href="{{ route('beranda') }}#kontak" class="hover:text-white transition">Kontak</a></li>
                     </ul>
                 </div>
             </div>
