@@ -1,18 +1,21 @@
 {{-- Popup Persyaratan Umum: muncul SETIAP kali pelamar mengirim lamaran (pertama maupun kedua). --}}
+@php
+    // Isi persyaratan diatur dari Admin > Pengaturan > Persyaratan Umum
+    $__syaratJudul = \App\Models\PengaturanSitus::ambil('persyaratan.judul');
+    $__syaratButir = \App\Models\PengaturanSitus::ambil('persyaratan.butir');
+@endphp
 <div id="modalPersyaratan" class="fixed inset-0 z-[70] hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="judulPersyaratan">
     <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden">
         <div class="p-6 bg-slate-50 border-b border-slate-200">
-            <h3 id="judulPersyaratan" class="text-xl font-black text-brand-red tracking-tight uppercase">Persyaratan Umum</h3>
+            <h3 id="judulPersyaratan" class="text-xl font-black text-brand-red tracking-tight uppercase">{{ $__syaratJudul }}</h3>
             <p class="text-xs text-slate-500 mt-1">Baca persyaratan berikut, lalu setujui untuk melanjutkan pengiriman lamaran.</p>
         </div>
 
         <div class="p-6 space-y-5">
             <ol class="space-y-3 text-sm text-slate-700 font-medium">
-                <li class="flex items-start gap-3"><span class="font-bold text-brand-red">1.</span><span>Siswa SMK minimal kelas XI / Mahasiswa minimal semester 5</span></li>
-                <li class="flex items-start gap-3"><span class="font-bold text-brand-red">2.</span><span>Minimal durasi prakerin 3 bulan (tidak terganggu jadwal kuliah/sekolah)</span></li>
-                <li class="flex items-start gap-3"><span class="font-bold text-brand-red">3.</span><span>Bersedia magang/prakerin On Site di Magelang (5 hari kerja)</span></li>
-                <li class="flex items-start gap-3"><span class="font-bold text-brand-red">4.</span><span>Bersedia magang/prakerin Unpaid (tidak dapat uang saku)</span></li>
-                <li class="flex items-start gap-3"><span class="font-bold text-brand-red">5.</span><span>Bersedia membuat BPJS Ketenagakerjaan</span></li>
+                @foreach ($__syaratButir as $__butir)
+                    <li class="flex items-start gap-3"><span class="font-bold text-brand-red">{{ $loop->iteration }}.</span><span>{{ $__butir }}</span></li>
+                @endforeach
             </ol>
 
             <label class="flex items-start gap-3 p-3.5 rounded-xl border border-slate-200 bg-slate-50 cursor-pointer select-none">

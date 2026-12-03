@@ -70,13 +70,9 @@
                         $plm     = auth('pelamar')->user();
                         $plmFoto = $plm->fotoPath() ? route('pelamar.foto', ['v' => $plm->updated_at?->timestamp]) : null;
                     @endphp
-                    <a href="{{ route('pelamar.dashboard') }}"
-                    class="group inline-flex items-center gap-2.5 h-11 px-3.5 sm:px-4 rounded-xl text-xs sm:text-[13px] font-bold text-brand-blue bg-sky-50/90 border border-sky-200/90 hover:bg-brand-blue hover:text-white hover:border-brand-blue shadow-xs transition-all duration-200 whitespace-nowrap">
-                        <span class="w-7 h-7 rounded-lg bg-white group-hover:bg-white/15 text-brand-blue group-hover:text-white flex items-center justify-center shadow-2xs transition-colors shrink-0">
-                            <i class="fa-solid fa-gauge-high text-xs"></i>
-                        </span>
-                        <span class="hidden sm:inline">Dashboard Peserta</span>
-                        <span class="sm:hidden">Dashboard</span>
+                    <a href="{{ route('pelamar.dashboard') }}" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full text-sm font-semibold text-white bg-brand-blue hover:bg-brand-darkBlue shadow-sm shadow-blue-500/20 transition">
+                        <i class="fa-solid fa-gauge-high text-xs"></i>
+                        <span class="hidden sm:inline">Dashboard Peserta</span><span class="sm:hidden">Dashboard</span>
                     </a>
 
                     <!-- Foto profil + menu (nama lengkap, ubah foto, keluar) -->
@@ -143,6 +139,7 @@
 @yield('content')
 
     <!-- FOOTER (Gambar 4 Footer) -->
+    @php $ftr = \App\Models\PengaturanSitus::semua(); @endphp
     <footer id="kontak" class="bg-[#0f172a] text-slate-300 pt-16 pb-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-slate-800">
@@ -151,24 +148,20 @@
                     <div class="flex flex-col">
                         <span class="text-2xl font-black text-brand-red leading-none">new <span class="text-brand-blue">armada</span></span>
                     </div>
-                    <p class="text-sm text-slate-400 leading-relaxed">
-                        Mekar Armada Jaya — mempelopori inovasi industri karoseri dan komponen otomotif Indonesia.
-                    </p>
+                    <p class="text-sm text-slate-400 leading-relaxed">{{ $ftr['footer.deskripsi'] }}</p>
                 </div>
 
                 <!-- Kontak -->
                 <div class="md:col-span-3 space-y-2">
                     <h4 class="text-white font-bold text-sm uppercase tracking-wider">Kontak</h4>
-                    <p class="text-sm text-slate-400">+6281217609906</p>
-                    <p class="text-sm text-slate-400">prakerin.maj@gmail.com</p>
+                    @if (filled($ftr['footer.telepon']))<p class="text-sm text-slate-400">{{ $ftr['footer.telepon'] }}</p>@endif
+                    @if (filled($ftr['footer.email']))<p class="text-sm text-slate-400 break-all">{{ $ftr['footer.email'] }}</p>@endif
                 </div>
 
                 <!-- Alamat -->
                 <div class="md:col-span-3 space-y-2">
                     <h4 class="text-white font-bold text-sm uppercase tracking-wider">Alamat</h4>
-                    <p class="text-sm text-slate-400">
-                        Jl. Mayjen Bambang Soegeng No.7, Kedungdowo, Mertoyudan, Kec. Mertoyudan, Kabupaten Magelang, Jawa Tengah 56172.
-                    </p>
+                    <p class="text-sm text-slate-400">{{ $ftr['footer.alamat'] }}</p>
                 </div>
 
                 <!-- Tautan -->
@@ -183,8 +176,8 @@
             </div>
 
             <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
-                <p>© {{ date('Y') }} PT Mekar Armada Jaya.</p>
-                <p>Powered by New Armada IT Team</p>
+                <p>{{ $ftr['footer.hak_cipta'] }}</p>
+                @if (filled($ftr['footer.tagline']))<p>{{ $ftr['footer.tagline'] }}</p>@endif
             </div>
         </div>
     </footer>
