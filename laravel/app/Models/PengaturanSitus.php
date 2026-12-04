@@ -49,8 +49,11 @@ class PengaturanSitus extends Model
 
         // Footer
         'footer.deskripsi' => 'Mekar Armada Jaya — mempelopori inovasi industri karoseri dan komponen otomotif Indonesia.',
-        'footer.telepon'   => '+6281217609906',
+        'footer.whatsapp'  => '+6281217609906',
         'footer.email'     => 'prakerin.maj@gmail.com',
+        'footer.linkedin'  => '',
+        'footer.instagram' => '',
+        'footer.youtube'   => '',
         'footer.alamat'    => 'Jl. Mayjen Bambang Soegeng No.7, Kedungdowo, Mertoyudan, Kec. Mertoyudan, Kabupaten Magelang, Jawa Tengah 56172.',
         'footer.hak_cipta' => '© 2026 New Armada. Seluruh hak cipta dilindungi.',
         'footer.tagline'   => 'Program Magang & Prakerin Industri',

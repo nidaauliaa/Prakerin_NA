@@ -99,17 +99,32 @@ class PengaturanSitusController extends Controller
 
     public function footer(Request $request)
     {
+        // Link media sosial: harus alamat lengkap berawalan http:// atau https://
+        $link = ['nullable', 'url', 'max:255', 'regex:/^https?:\/\//i'];
+
         $d = $request->validate([
             'deskripsi' => ['required', 'string', 'max:300'],
-            'telepon'   => ['nullable', 'string', 'max:40'],
+            'whatsapp'  => ['nullable', 'string', 'max:40', 'regex:/^[0-9+\s\-()]+$/'],
             'email'     => ['nullable', 'email', 'max:120'],
+            'linkedin'  => $link,
+            'instagram' => $link,
+            'youtube'   => $link,
             'alamat'    => ['nullable', 'string', 'max:300'],
             'hak_cipta' => ['required', 'string', 'max:150'],
             'tagline'   => ['nullable', 'string', 'max:120'],
-        ], ['email.email' => 'Format email tidak valid.']);
+        ], [
+            'whatsapp.regex'  => 'Nomor WhatsApp hanya boleh berisi angka, spasi, +, -, dan tanda kurung.',
+            'email.email'     => 'Format email tidak valid.',
+            'linkedin.url'    => 'Link LinkedIn harus alamat lengkap, mis. https://www.linkedin.com/company/nama.',
+            'linkedin.regex'  => 'Link LinkedIn harus diawali http:// atau https://.',
+            'instagram.url'   => 'Link Instagram harus alamat lengkap, mis. https://www.instagram.com/nama.',
+            'instagram.regex' => 'Link Instagram harus diawali http:// atau https://.',
+            'youtube.url'     => 'Link YouTube harus alamat lengkap, mis. https://www.youtube.com/@nama.',
+            'youtube.regex'   => 'Link YouTube harus diawali http:// atau https://.',
+        ]);
 
         $simpan = [];
-        foreach (['deskripsi', 'telepon', 'email', 'alamat', 'hak_cipta', 'tagline'] as $k) {
+        foreach (['deskripsi', 'whatsapp', 'email', 'linkedin', 'instagram', 'youtube', 'alamat', 'hak_cipta', 'tagline'] as $k) {
             $simpan["footer.$k"] = (string) ($d[$k] ?? '');
         }
         PengaturanSitus::simpan($simpan);

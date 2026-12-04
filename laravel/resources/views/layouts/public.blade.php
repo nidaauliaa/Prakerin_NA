@@ -151,11 +151,28 @@
                     <p class="text-sm text-slate-400 leading-relaxed">{{ $ftr['footer.deskripsi'] }}</p>
                 </div>
 
-                <!-- Kontak -->
-                <div class="md:col-span-3 space-y-2">
-                    <h4 class="text-white font-bold text-sm uppercase tracking-wider">Kontak</h4>
-                    @if (filled($ftr['footer.telepon']))<p class="text-sm text-slate-400">{{ $ftr['footer.telepon'] }}</p>@endif
-                    @if (filled($ftr['footer.email']))<p class="text-sm text-slate-400 break-all">{{ $ftr['footer.email'] }}</p>@endif
+                <!-- Media Sosial (diatur dari Admin > Pengaturan > Footer) -->
+                @php
+                    // Nomor WA -> format internasional untuk tautan wa.me (0812... menjadi 62812...)
+                    $wa = preg_replace('/\D+/', '', (string) $ftr['footer.whatsapp']);
+                    if (substr($wa, 0, 1) === '0') { $wa = '62' . substr($wa, 1); }
+                    $ikonBulat = 'w-8 h-8 shrink-0 rounded-full bg-slate-800 flex items-center justify-center text-slate-300';
+                @endphp
+                <div class="md:col-span-3 space-y-3">
+                    <h4 class="text-white font-bold text-sm uppercase tracking-wider">Media Sosial</h4>
+                    <ul class="space-y-2.5 text-sm text-slate-400">
+                        @if ($wa !== '')
+                            <li><a href="https://wa.me/{{ $wa }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 hover:text-white transition"><span class="{{ $ikonBulat }}"><i class="fa-brands fa-whatsapp"></i></span><span>{{ $ftr['footer.whatsapp'] }}</span></a></li>
+                        @endif
+                        @if (filled($ftr['footer.email']))
+                            <li><a href="mailto:{{ $ftr['footer.email'] }}" class="flex items-center gap-3 hover:text-white transition"><span class="{{ $ikonBulat }}"><i class="fa-regular fa-envelope"></i></span><span class="break-all">{{ $ftr['footer.email'] }}</span></a></li>
+                        @endif
+                        @foreach ([['footer.linkedin', 'fa-linkedin-in', 'LinkedIn'], ['footer.instagram', 'fa-instagram', 'Instagram'], ['footer.youtube', 'fa-youtube', 'YouTube']] as [$kunciSosmed, $ikonSosmed, $namaSosmed])
+                            @if (filled($ftr[$kunciSosmed]))
+                                <li><a href="{{ $ftr[$kunciSosmed] }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 hover:text-white transition"><span class="{{ $ikonBulat }}"><i class="fa-brands {{ $ikonSosmed }}"></i></span><span>{{ $namaSosmed }}</span></a></li>
+                            @endif
+                        @endforeach
+                    </ul>
                 </div>
 
                 <!-- Alamat -->

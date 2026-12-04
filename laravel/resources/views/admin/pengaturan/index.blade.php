@@ -255,14 +255,30 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="{{ $lbl }}">Telepon / WhatsApp</label>
-                        <input type="text" name="telepon" maxlength="40" value="{{ old('telepon', $s['footer.telepon']) }}" class="{{ $inp }}">
+                        <label class="{{ $lbl }}">WhatsApp <span class="font-normal text-slate-400">(nomor, mis. 081217609906 atau +6281217609906)</span></label>
+                        <input type="text" name="whatsapp" maxlength="40" value="{{ old('whatsapp', $s['footer.whatsapp']) }}" class="{{ $inp }}">
                     </div>
                     <div>
                         <label class="{{ $lbl }}">Email</label>
                         <input type="email" name="email" maxlength="120" value="{{ old('email', $s['footer.email']) }}" class="{{ $inp }}">
                     </div>
                 </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="{{ $lbl }}">Link LinkedIn</label>
+                        <input type="url" name="linkedin" maxlength="255" value="{{ old('linkedin', $s['footer.linkedin']) }}" placeholder="https://www.linkedin.com/company/..." class="{{ $inp }}">
+                    </div>
+                    <div>
+                        <label class="{{ $lbl }}">Link Instagram</label>
+                        <input type="url" name="instagram" maxlength="255" value="{{ old('instagram', $s['footer.instagram']) }}" placeholder="https://www.instagram.com/..." class="{{ $inp }}">
+                    </div>
+                    <div>
+                        <label class="{{ $lbl }}">Link YouTube</label>
+                        <input type="url" name="youtube" maxlength="255" value="{{ old('youtube', $s['footer.youtube']) }}" placeholder="https://www.youtube.com/@..." class="{{ $inp }}">
+                    </div>
+                </div>
+                <p class="text-[11px] text-slate-400 -mt-2">Kolom yang dikosongkan tidak ditampilkan di footer.</p>
 
                 <div>
                     <label class="{{ $lbl }}">Alamat</label>
