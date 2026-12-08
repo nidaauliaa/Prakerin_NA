@@ -10,7 +10,9 @@ use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\TugasController;
 use App\Http\Controllers\KartuIdController;
+use App\Http\Controllers\MediaPublikController;
 use App\Http\Controllers\Admin\PresensiController;
+use App\Http\Controllers\Admin\PengaturanSitusController;
 use App\Http\Controllers\Admin\PesertaController;
 use App\Http\Controllers\Admin\PesertaKelolaController;
 use App\Http\Controllers\Admin\PresensiExportController;
@@ -48,6 +50,10 @@ use App\Http\Controllers\Pelamar\ProfilController as PelamarProfilController;
 |--------------------------------------------------------------------------
 */
 Route::get('/', [BerandaController::class, 'index'])->name('beranda');
+
+Route::get('/media/{berkas}', [MediaPublikController::class, 'tampil'])
+    ->where('berkas', '[A-Za-z0-9._-]+')
+    ->name('media.publik');
 
 // Langkah 1: tombol "Kirim Lamaran" di modal (hanya periode) -> login / form data
 Route::post('/lowongan/{lowongan}/lamar', [LamaranController::class, 'pilih'])
@@ -287,6 +293,17 @@ Route::prefix('admin')
         Route::put('/penandatangan/{penandatangan}', [PenandatanganController::class, 'update'])->name('penandatangan.update');
         Route::delete('/penandatangan/{penandatangan}', [PenandatanganController::class, 'destroy'])->name('penandatangan.destroy');
         Route::get('/penandatangan/{penandatangan}/ttd', [PenandatanganController::class, 'ttd'])->name('penandatangan.ttd');
+
+        // Pengaturan halaman publik
+        Route::get('/pengaturan', [PengaturanSitusController::class, 'index'])->name('pengaturan.index');
+        Route::put('/pengaturan/banner', [PengaturanSitusController::class, 'banner'])->name('pengaturan.banner');
+        Route::put('/pengaturan/tentang', [PengaturanSitusController::class, 'tentang'])->name('pengaturan.tentang');
+        Route::put('/pengaturan/persyaratan', [PengaturanSitusController::class, 'persyaratan'])->name('pengaturan.persyaratan');
+        Route::put('/pengaturan/footer', [PengaturanSitusController::class, 'footer'])->name('pengaturan.footer');
+        Route::put('/pengaturan/galeri/judul', [PengaturanSitusController::class, 'galeriJudul'])->name('pengaturan.galeri.judul');
+        Route::post('/pengaturan/galeri', [PengaturanSitusController::class, 'galeriTambah'])->name('pengaturan.galeri.tambah');
+        Route::put('/pengaturan/galeri/{galeri}', [PengaturanSitusController::class, 'galeriUbah'])->name('pengaturan.galeri.ubah');
+        Route::delete('/pengaturan/galeri/{galeri}', [PengaturanSitusController::class, 'galeriHapus'])->name('pengaturan.galeri.hapus');
 
         // Penilaian: buat form (link dibagikan ke penilai) + lihat hasil isian
         Route::get('/penilaian', [FormPenilaianController::class, 'index'])->name('penilaian.index');

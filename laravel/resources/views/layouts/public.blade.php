@@ -70,13 +70,9 @@
                         $plm     = auth('pelamar')->user();
                         $plmFoto = $plm->fotoPath() ? route('pelamar.foto', ['v' => $plm->updated_at?->timestamp]) : null;
                     @endphp
-                    <a href="{{ route('pelamar.dashboard') }}"
-                    class="group inline-flex items-center gap-2.5 h-11 px-3.5 sm:px-4 rounded-xl text-xs sm:text-[13px] font-bold text-brand-blue bg-sky-50/90 border border-sky-200/90 hover:bg-brand-blue hover:text-white hover:border-brand-blue shadow-xs transition-all duration-200 whitespace-nowrap">
-                        <span class="w-7 h-7 rounded-lg bg-white group-hover:bg-white/15 text-brand-blue group-hover:text-white flex items-center justify-center shadow-2xs transition-colors shrink-0">
-                            <i class="fa-solid fa-gauge-high text-xs"></i>
-                        </span>
-                        <span class="hidden sm:inline">Dashboard Peserta</span>
-                        <span class="sm:hidden">Dashboard</span>
+                    <a href="{{ route('pelamar.dashboard') }}" class="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full text-sm font-semibold text-white bg-brand-blue hover:bg-brand-darkBlue shadow-sm shadow-blue-500/20 transition">
+                        <i class="fa-solid fa-gauge-high text-xs"></i>
+                        <span class="hidden sm:inline">Dashboard Peserta</span><span class="sm:hidden">Dashboard</span>
                     </a>
 
                     <!-- Foto profil + menu (nama lengkap, ubah foto, keluar) -->
@@ -143,6 +139,7 @@
 @yield('content')
 
     <!-- FOOTER (Gambar 4 Footer) -->
+    @php $ftr = \App\Models\PengaturanSitus::semua(); @endphp
     <footer id="kontak" class="bg-[#0f172a] text-slate-300 pt-16 pb-12">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-slate-800">
@@ -151,24 +148,37 @@
                     <div class="flex flex-col">
                         <span class="text-2xl font-black text-brand-red leading-none">new <span class="text-brand-blue">armada</span></span>
                     </div>
-                    <p class="text-sm text-slate-400 leading-relaxed">
-                        Mekar Armada Jaya — mempelopori inovasi industri karoseri dan komponen otomotif Indonesia.
-                    </p>
+                    <p class="text-sm text-slate-400 leading-relaxed">{{ $ftr['footer.deskripsi'] }}</p>
                 </div>
 
-                <!-- Kontak -->
-                <div class="md:col-span-3 space-y-2">
-                    <h4 class="text-white font-bold text-sm uppercase tracking-wider">Kontak</h4>
-                    <p class="text-sm text-slate-400">+6281217609906</p>
-                    <p class="text-sm text-slate-400">prakerin.maj@gmail.com</p>
+                <!-- Media Sosial (diatur dari Admin > Pengaturan > Footer) -->
+                @php
+                    // Nomor WA -> format internasional untuk tautan wa.me (0812... menjadi 62812...)
+                    $wa = preg_replace('/\D+/', '', (string) $ftr['footer.whatsapp']);
+                    if (substr($wa, 0, 1) === '0') { $wa = '62' . substr($wa, 1); }
+                    $ikonBulat = 'w-8 h-8 shrink-0 rounded-full bg-slate-800 flex items-center justify-center text-slate-300';
+                @endphp
+                <div class="md:col-span-3 space-y-3">
+                    <h4 class="text-white font-bold text-sm uppercase tracking-wider">Media Sosial</h4>
+                    <ul class="space-y-2.5 text-sm text-slate-400">
+                        @if ($wa !== '')
+                            <li><a href="https://wa.me/{{ $wa }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 hover:text-white transition"><span class="{{ $ikonBulat }}"><i class="fa-brands fa-whatsapp"></i></span><span>{{ $ftr['footer.whatsapp'] }}</span></a></li>
+                        @endif
+                        @if (filled($ftr['footer.email']))
+                            <li><a href="mailto:{{ $ftr['footer.email'] }}" class="flex items-center gap-3 hover:text-white transition"><span class="{{ $ikonBulat }}"><i class="fa-regular fa-envelope"></i></span><span class="break-all">{{ $ftr['footer.email'] }}</span></a></li>
+                        @endif
+                        @foreach ([['footer.linkedin', 'fa-linkedin-in', 'LinkedIn'], ['footer.instagram', 'fa-instagram', 'Instagram'], ['footer.youtube', 'fa-youtube', 'YouTube']] as [$kunciSosmed, $ikonSosmed, $namaSosmed])
+                            @if (filled($ftr[$kunciSosmed]))
+                                <li><a href="{{ $ftr[$kunciSosmed] }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 hover:text-white transition"><span class="{{ $ikonBulat }}"><i class="fa-brands {{ $ikonSosmed }}"></i></span><span>{{ $namaSosmed }}</span></a></li>
+                            @endif
+                        @endforeach
+                    </ul>
                 </div>
 
                 <!-- Alamat -->
                 <div class="md:col-span-3 space-y-2">
                     <h4 class="text-white font-bold text-sm uppercase tracking-wider">Alamat</h4>
-                    <p class="text-sm text-slate-400">
-                        Jl. Mayjen Bambang Soegeng No.7, Kedungdowo, Mertoyudan, Kec. Mertoyudan, Kabupaten Magelang, Jawa Tengah 56172.
-                    </p>
+                    <p class="text-sm text-slate-400">{{ $ftr['footer.alamat'] }}</p>
                 </div>
 
                 <!-- Tautan -->
@@ -183,8 +193,8 @@
             </div>
 
             <div class="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-4">
-                <p>© {{ date('Y') }} PT Mekar Armada Jaya.</p>
-                <p>Powered by New Armada IT Team</p>
+                <p>{{ $ftr['footer.hak_cipta'] }}</p>
+                @if (filled($ftr['footer.tagline']))<p>{{ $ftr['footer.tagline'] }}</p>@endif
             </div>
         </div>
     </footer>

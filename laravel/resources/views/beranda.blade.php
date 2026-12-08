@@ -30,92 +30,90 @@
     </div>
 @endif
 
-    <!-- HERO SECTION (Sesuai Desain Gambar 5) -->
-    <section id="beranda" class="relative pt-16 pb-20 md:pt-24 md:pb-28 overflow-hidden bg-gradient-to-b from-slate-50 via-blue-50/30 to-slate-50">
+    @php
+        $situs      = \App\Models\PengaturanSitus::semua();
+        $bannerUrl  = \App\Models\PengaturanSitus::urlGambar($situs['banner.gambar']);
+        $tentangUrl = \App\Models\PengaturanSitus::urlGambar($situs['tentang.foto']);
+        $galeri     = collect();
+        try { $galeri = \App\Models\GaleriMagang::terurut()->get(); } catch (\Throwable $e) { /* tabel belum dimigrasi */ }
+    @endphp
+
+    <!-- BANNER (diatur dari Admin > Pengaturan) -->
+    <section id="beranda" class="relative pt-16 pb-20 md:pt-24 md:pb-28 overflow-hidden bg-gradient-to-b from-slate-50 via-blue-50/30 to-slate-50"
+             @if ($bannerUrl) style="background-image: url('{{ $bannerUrl }}'); background-size: cover; background-position: center;" @endif>
+        @if ($bannerUrl)
+            <div class="absolute inset-0 bg-gradient-to-b from-white/85 via-white/75 to-white/90"></div>
+        @endif
         <div class="max-w-5xl mx-auto px-4 text-center relative z-10">
             <!-- Pill Badge -->
             <div class="inline-flex items-center space-x-2 bg-white px-4 py-1.5 rounded-full shadow-sm border border-slate-200 mb-8">
                 <span class="w-2.5 h-2.5 rounded-full bg-brand-blue animate-pulse"></span>
-                <span class="text-xs font-bold text-brand-blue uppercase tracking-wider">New Armada</span>
+                <span class="text-xs font-bold text-brand-blue uppercase tracking-wider">{{ $situs['banner.badge'] }}</span>
             </div>
 
             <!-- Main Heading -->
             <h1 class="text-3xl sm:text-5xl md:text-6xl font-extrabold text-slate-900 tracking-tight leading-tight mb-4">
-                Let's build your future with us<br>
-                <span class="text-brand-blue">Start your career</span> <span class="text-brand-red">with New Armada</span>
+                {{ $situs['banner.judul_awal'] }}
+                @if (filled($situs['banner.judul_biru']) || filled($situs['banner.judul_merah']))
+                    <br>
+                    @if (filled($situs['banner.judul_biru']))<span class="text-brand-blue">{{ $situs['banner.judul_biru'] }}</span>@endif
+                    @if (filled($situs['banner.judul_merah']))<span class="text-brand-red">{{ $situs['banner.judul_merah'] }}</span>@endif
+                @endif
             </h1>
 
-            <p class="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto mb-10 font-medium">
-                Together we are strong. Program Prakerin & Magang Industri PT Mekar Armada Jaya.
-            </p>
+            @if (filled($situs['banner.subjudul']))
+                <p class="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto mb-10 font-medium">{{ $situs['banner.subjudul'] }}</p>
+            @endif
 
             <div class="flex justify-center">
                 <a href="#lowongan" class="inline-flex items-center space-x-2 bg-brand-blue hover:bg-brand-darkBlue text-white font-semibold px-7 py-3.5 rounded-xl shadow-lg shadow-blue-500/25 transition transform hover:-translate-y-0.5">
-                    <span>Lihat Lowongan Tersedia</span>
+                    <span>{{ $situs['banner.tombol'] }}</span>
                     <i class="fa-solid fa-arrow-down text-sm"></i>
                 </a>
             </div>
         </div>
     </section>
 
-    <!-- PROFIL PERUSAHAAN (Gambar 1) -->
+    <!-- TENTANG PERUSAHAAN (diatur dari Admin > Pengaturan) -->
     <section id="profil" class="py-20 bg-white border-t border-slate-100">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-                <!-- Placeholder Image -->
                 <div class="lg:col-span-6">
-                    <div class="relative rounded-2xl bg-slate-200 h-80 sm:h-96 flex flex-col items-center justify-center border-2 border-dashed border-slate-300 p-6 text-center text-slate-500 shadow-inner">
-                        <i class="fa-solid fa-building-user text-4xl text-slate-400 mb-3"></i>
-                        <span class="font-semibold text-slate-600">Foto Gedung Perusahaan</span>
-                        <span class="text-xs text-slate-400 mt-1">(Ganti dengan foto asli PT Mekar Armada Jaya)</span>
-                    </div>
+                    @if ($tentangUrl)
+                        <img src="{{ $tentangUrl }}" alt="{{ $situs['tentang.judul'] }}" loading="lazy" class="w-full h-80 sm:h-96 object-cover rounded-2xl shadow-md border border-slate-200">
+                    @else
+                        <div class="relative rounded-2xl bg-slate-200 h-80 sm:h-96 flex flex-col items-center justify-center border-2 border-dashed border-slate-300 p-6 text-center text-slate-500 shadow-inner">
+                            <i class="fa-solid fa-building-user text-4xl text-slate-400 mb-3"></i>
+                            <span class="font-semibold text-slate-600">Foto Gedung Perusahaan</span>
+                        </div>
+                    @endif
                 </div>
 
-                <!-- Content -->
                 <div class="lg:col-span-6 space-y-4">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">TENTANG PERUSAHAAN</span>
-                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 leading-tight">
-                        Merintis keunggulan industri selama lima dekade.
-                    </h2>
-                    <p class="text-slate-600 leading-relaxed text-sm sm:text-base">
-                        Sebagai holding management dari New Armada Group (NAG), PT Mekar Armada Jaya (MAJ) berkomitmen melakukan penyelarasan di semua anak perusahaan dalam lingkup berbagai aspek bisnis, pengelolaan sumber daya manusia, portofolio bisnis, dan lain-lain.
-                    </p>
-                    <p class="text-slate-600 leading-relaxed text-sm sm:text-base">
-                        Ini merupakan tantangan menarik sekaligus berprospek tinggi mengingat New Armada Group memiliki kepemilikan saham di berbagai perusahaan yang bergerak di bidang manufaktur, trading automotive, keuangan dan perbankan, serta beberapa bidang lainnya.
-                    </p>
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">{{ $situs['tentang.label'] }}</span>
+                    <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 leading-tight">{{ $situs['tentang.judul'] }}</h2>
+                    @foreach (\App\Models\PengaturanSitus::paragraf($situs['tentang.deskripsi']) as $para)
+                        <p class="text-slate-600 leading-relaxed text-sm sm:text-base">{!! nl2br(e($para)) !!}</p>
+                    @endforeach
                 </div>
             </div>
         </div>
     </section>
 
-    <!-- PERSYARATAN UMUM (Gambar 2) -->
+    <!-- PERSYARATAN UMUM (diatur dari Admin > Pengaturan; sama dengan popup saat melamar) -->
     <section id="persyaratan" class="py-16 bg-slate-50 border-y border-slate-200">
         <div class="max-w-4xl mx-auto px-4">
             <h2 class="text-2xl sm:text-3xl font-black text-center text-brand-red tracking-tight mb-10 uppercase">
-                PERSYARATAN UMUM
+                {{ $situs['persyaratan.judul'] }}
             </h2>
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 sm:p-8 space-y-4">
                 <ol class="space-y-4 text-slate-700 font-medium text-base sm:text-lg">
-                    <li class="flex items-start space-x-3">
-                        <span class="font-bold text-brand-red">1.</span>
-                        <span>Siswa SMK minimal kelas XI / Mahasiswa minimal semester 5</span>
-                    </li>
-                    <li class="flex items-start space-x-3">
-                        <span class="font-bold text-brand-red">2.</span>
-                        <span>Minimal durasi prakerin 3 bulan (tidak terganggu jadwal kuliah/sekolah)</span>
-                    </li>
-                    <li class="flex items-start space-x-3">
-                        <span class="font-bold text-brand-red">3.</span>
-                        <span>Bersedia magang/prakerin On Site di Magelang (5 hari kerja)</span>
-                    </li>
-                    <li class="flex items-start space-x-3">
-                        <span class="font-bold text-brand-red">4.</span>
-                        <span>Bersedia magang/prakerin Unpaid (tidak dapat uang saku)</span>
-                    </li>
-                    <li class="flex items-start space-x-3">
-                        <span class="font-bold text-brand-red">5.</span>
-                        <span>Bersedia membuat BPJS Ketenagakerjaan</span>
-                    </li>
+                    @foreach ($situs['persyaratan.butir'] as $butir)
+                        <li class="flex items-start space-x-3">
+                            <span class="font-bold text-brand-red">{{ $loop->iteration }}.</span>
+                            <span>{{ $butir }}</span>
+                        </li>
+                    @endforeach
                 </ol>
             </div>
         </div>
@@ -124,7 +122,7 @@
     <!-- DAFTAR LOWONGAN AKTIF (Gambar 3 - Disesuaikan) -->
     <section id="lowongan" class="py-20 bg-slate-100">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            
+
             <!-- Section Header & Filter -->
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
                 <div class="flex items-center space-x-3">
@@ -156,29 +154,187 @@
         </div>
     </section>
 
-    <!-- GALERI MAGANG (Gambar 4) -->
+    <!-- GALERI MAGANG (diatur dari Admin > Pengaturan) -->
+    @php
+        $items = collect($galeri ?? [])->values();
+        $jumlahAsli = $items->count();
+
+        // Jika jumlah foto 1..3 (kurang dari 4), slot ke-4 diisi dari foto pertama
+        if ($jumlahAsli > 0 && $jumlahAsli < 4) {
+            while ($items->count() < 4) {
+                $items = $items->push($items->first());
+            }
+        }
+
+        // Slider aktif hanya jika jumlah foto asli > 4
+        $sliderAktif = $jumlahAsli > 4;
+    @endphp
+
     <section id="galeri" class="py-20 bg-white">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="mb-10">
-                <span class="text-xs font-bold text-brand-blue uppercase tracking-widest">DOKUMENTASI</span>
-                <h2 class="text-3xl font-extrabold text-slate-900 mt-1">Galeri Magang</h2>
+            <div class="flex items-end justify-between gap-4 mb-10">
+                <div>
+                    <span class="text-xs font-bold text-brand-blue uppercase tracking-widest">{{ $situs['galeri.label'] }}</span>
+                    <h2 class="text-3xl font-extrabold text-slate-900 mt-1">{{ $situs['galeri.judul'] }}</h2>
+                </div>
+
+                @if ($sliderAktif)
+                    <div class="flex items-center gap-2" aria-label="Kontrol slider galeri">
+                        <button type="button" id="galeri-prev"
+                                class="w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-700 hover:border-brand-blue hover:text-brand-blue flex items-center justify-center transition"
+                                aria-label="Foto sebelumnya">
+                            <i class="fa-solid fa-chevron-left text-xs"></i>
+                        </button>
+                        <button type="button" id="galeri-next"
+                                class="w-9 h-9 rounded-full border border-slate-200 bg-white text-slate-700 hover:border-brand-blue hover:text-brand-blue flex items-center justify-center transition"
+                                aria-label="Foto berikutnya">
+                            <i class="fa-solid fa-chevron-right text-xs"></i>
+                        </button>
+                    </div>
+                @endif
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div class="bg-slate-200 rounded-2xl h-56 flex items-center justify-center text-slate-500 font-medium border border-slate-300">
-                    Foto Kegiatan 1
+            @if ($items->isEmpty())
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+                    @foreach (range(1, 4) as $n)
+                        <div class="bg-slate-200 rounded-2xl h-40 sm:h-56 flex items-center justify-center text-slate-500 font-medium border border-slate-300">
+                            Foto Kegiatan {{ $n }}
+                        </div>
+                    @endforeach
                 </div>
-                <div class="bg-slate-200 rounded-2xl h-56 flex items-center justify-center text-slate-500 font-medium border border-slate-300">
-                    Foto Kegiatan 2
+            @else
+                <div id="galeri-viewport" data-slider="{{ $sliderAktif ? '1' : '0' }}" class="overflow-hidden">
+                    <div id="galeri-track" class="flex gap-4 sm:gap-6 transition-transform duration-700 ease-in-out">
+                        @foreach ($items as $foto)
+                            <div class="galeri-slide shrink-0 w-[calc(50%-0.5rem)] lg:w-[calc(25%-1.125rem)]">
+                                <button type="button" data-src="{{ $foto->url() }}" data-cap="{{ $foto->keterangan }}"
+                                        class="galeri-item group relative block w-full h-40 sm:h-56 rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-blue">
+                                    <img src="{{ $foto->url() }}" alt="{{ $foto->keterangan ?: 'Foto kegiatan magang' }}" loading="lazy" class="w-full h-full object-cover transition duration-300 group-hover:scale-105">
+                                    @if ($foto->keterangan)
+                                        <span class="absolute inset-x-0 bottom-0 px-3 py-2 text-left text-xs font-semibold text-white bg-gradient-to-t from-slate-900/80 to-transparent">{{ $foto->keterangan }}</span>
+                                    @endif
+                                </button>
+                            </div>
+                        @endforeach
+                    </div>
                 </div>
-                <div class="bg-slate-200 rounded-2xl h-56 flex items-center justify-center text-slate-500 font-medium border border-slate-300">
-                    Foto Kegiatan 3
-                </div>
-                <div class="bg-slate-200 rounded-2xl h-56 flex items-center justify-center text-slate-500 font-medium border border-slate-300">
-                    Foto Kegiatan 4
-                </div>
-            </div>
+            @endif
         </div>
+
+        {{-- Tampilan foto besar --}}
+        <div id="lightboxGaleri" class="fixed inset-0 z-[80] hidden bg-slate-900/90 flex-col items-center justify-center p-4" role="dialog" aria-modal="true">
+            <img id="lightboxImg" src="" alt="" class="max-h-[82vh] max-w-full rounded-xl shadow-2xl">
+            <p id="lightboxCap" class="mt-3 text-sm font-medium text-white text-center"></p>
+            <button type="button" id="lightboxTutup" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white" aria-label="Tutup">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <script>
+            (function () {
+                const section = document.getElementById('galeri');
+                const box = document.getElementById('lightboxGaleri');
+                const img = document.getElementById('lightboxImg');
+                const cap = document.getElementById('lightboxCap');
+
+                // 1. Lightbox menggunakan event delegation (tetap jalan meski slide dikloning)
+                const tutup = () => {
+                    box.classList.add('hidden');
+                    box.classList.remove('flex');
+                    img.src = '';
+                };
+
+                section.addEventListener('click', (e) => {
+                    const item = e.target.closest('.galeri-item');
+                    if (!item) return;
+                    img.src = item.dataset.src;
+                    cap.textContent = item.dataset.cap || '';
+                    box.classList.remove('hidden');
+                    box.classList.add('flex');
+                });
+
+                box.addEventListener('click', (e) => { if (e.target !== img) tutup(); });
+                document.getElementById('lightboxTutup').addEventListener('click', tutup);
+                document.addEventListener('keydown', (e) => { if (e.key === 'Escape') tutup(); });
+
+                // 2. Logika Slider (aktif hanya jika foto > 4)
+                const viewport = document.getElementById('galeri-viewport');
+                const track = document.getElementById('galeri-track');
+                if (!viewport || !track || viewport.dataset.slider !== '1') return;
+
+                const originalSlides = Array.from(track.children);
+                const totalAsli = originalSlides.length;
+
+                // Kloning 4 slide pertama ke akhir agar putaran tak terbatas (infinite loop) mulus
+                originalSlides.slice(0, 4).forEach((slide) => {
+                    const clone = slide.cloneNode(true);
+                    clone.setAttribute('aria-hidden', 'true');
+                    track.appendChild(clone);
+                });
+
+                let index = 0;
+                let timer = null;
+                let isTransitioning = false;
+
+                const getStepPx = () => {
+                    const firstSlide = track.children[0];
+                    if (!firstSlide) return 0;
+                    const styles = window.getComputedStyle(track);
+                    const gap = parseFloat(styles.columnGap || styles.gap || '0') || 0;
+                    return firstSlide.getBoundingClientRect().width + gap;
+                };
+
+                const moveTo = (targetIndex, withTransition = true) => {
+                    track.style.transition = withTransition ? 'transform 700ms ease-in-out' : 'none';
+                    track.style.transform = `translateX(-${targetIndex * getStepPx()}px)`;
+                };
+
+                const next = () => {
+                    if (isTransitioning) return;
+                    isTransitioning = true;
+                    index++;
+                    moveTo(index, true);
+                };
+
+                const prev = () => {
+                    if (isTransitioning) return;
+                    if (index === 0) {
+                        index = totalAsli;
+                        moveTo(index, false);
+                        track.offsetHeight; // paksa reflow sebelum animasi mundur
+                    }
+                    isTransitioning = true;
+                    index--;
+                    moveTo(index, true);
+                };
+
+                track.addEventListener('transitionend', () => {
+                    isTransitioning = false;
+                    if (index >= totalAsli) {
+                        index = 0;
+                        moveTo(index, false);
+                    }
+                });
+
+                const startAuto = () => {
+                    stopAuto();
+                    timer = setInterval(next, 3500);
+                };
+
+                const stopAuto = () => {
+                    if (timer) clearInterval(timer);
+                };
+
+                document.getElementById('galeri-next')?.addEventListener('click', () => { next(); startAuto(); });
+                document.getElementById('galeri-prev')?.addEventListener('click', () => { prev(); startAuto(); });
+
+                viewport.addEventListener('mouseenter', stopAuto);
+                viewport.addEventListener('mouseleave', startAuto);
+                window.addEventListener('resize', () => moveTo(index, false));
+
+                startAuto();
+            })();
+        </script>
     </section>
 
 @endsection
@@ -192,7 +348,6 @@
                 <div>
                     <span id="modalCategory" class="inline-block px-2.5 py-0.5 rounded text-[11px] font-extrabold uppercase mb-1"></span>
                     <h3 id="modalTitle" class="text-xl font-bold text-slate-900"></h3>
-                    <p class="text-xs text-slate-500 mt-1"><i class="fa-solid fa-location-dot text-rose-500 mr-1"></i> Kota Alokasi: <strong>Magelang (PT MAJ)</strong></p>
                 </div>
                 <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 p-1">
                     <i class="fa-solid fa-xmark text-xl"></i>
@@ -326,7 +481,6 @@
 
                             <!-- Title -->
                             <h3 class="text-base font-bold text-slate-900 mb-1 leading-snug">${job.title}</h3>
-                            <p class="text-xs text-slate-500 mb-3"><i class="fa-solid fa-location-dot text-rose-500 mr-1"></i> Kota Alokasi: <strong>Magelang</strong> (PT MAJ)</p>
 
                             <!-- Description -->
                             <p class="text-xs text-slate-600 leading-relaxed mb-4 line-clamp-3">${job.description}</p>
@@ -377,7 +531,7 @@
 
             document.getElementById('modalTitle').innerText = selectedJob.title;
             document.getElementById('modalCategory').innerText = selectedJob.categoryLabel;
-            document.getElementById('modalCategory').className = selectedJob.category === 'mahasiswa' 
+            document.getElementById('modalCategory').className = selectedJob.category === 'mahasiswa'
                 ? 'inline-block px-2.5 py-0.5 rounded text-[11px] font-extrabold uppercase mb-1 bg-blue-100 text-brand-blue'
                 : 'inline-block px-2.5 py-0.5 rounded text-[11px] font-extrabold uppercase mb-1 bg-amber-100 text-amber-700';
 
@@ -407,7 +561,7 @@
             document.getElementById('startDate').value = '';
             document.getElementById('endDate').value = '';
             document.getElementById('validationAlert').className = 'hidden';
-            
+
             const submitBtn = document.getElementById('submitBtn');
             submitBtn.disabled = true;
             submitBtn.className = "px-5 py-2 rounded-xl text-xs font-bold text-white bg-slate-300 cursor-not-allowed transition";
@@ -466,7 +620,7 @@
             let currentDate = new Date(start);
             while (currentDate <= end) {
                 let countForDay = 0;
-                
+
                 // Count how many existing bookings cover this currentDate
                 selectedJob.bookedRanges.forEach(b => {
                     const bStart = new Date(b.start);
@@ -508,7 +662,7 @@
                 <strong>PERIODE TERSEDIA!</strong><br>
                 Durasi magang: <strong>${diffDays} hari (~${Math.round(diffDays/30)} Bulan)</strong>. Tanggal yang Anda pilih aman dan kuota masih tersedia.
             `;
-            
+
             enableSubmit();
         }
 

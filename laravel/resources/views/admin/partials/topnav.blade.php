@@ -13,6 +13,7 @@
         'lamaran'   => request()->routeIs('admin.lamaran.*', 'admin.penandatangan.*'),
         'lowongan'  => request()->routeIs('admin.lowongan.*'),
         'penilaian' => request()->routeIs('admin.penilaian.*', 'admin.surat-keterangan.*'),
+        'pengaturan' => request()->routeIs('admin.pengaturan.*'),
     ];
     // Semua halaman absensi (presensi, peserta, arsip, zona, kalender, dst.) = menu "Peserta & Presensi"
     $aktif['peserta'] = request()->routeIs('admin.*') && ! in_array(true, $aktif, true);
@@ -81,6 +82,9 @@
             <a href="{{ route('admin.presensi.index') }}" class="{{ $aktif['peserta'] ? $on : $off }}">
                 <i class="fa-solid fa-users-gear text-xs"></i> Peserta &amp; Presensi
             </a>
+            <a href="{{ route('admin.pengaturan.index') }}" class="{{ $aktif['pengaturan'] ? $on : $off }}">
+                <i class="fa-solid fa-gear text-xs"></i> Pengaturan
+            </a>
         </nav>
 
         <!-- FOTO PROFIL + MENU (nama lengkap, ubah foto, keluar) -->
@@ -134,6 +138,7 @@
     <a href="{{ route('admin.lowongan.index') }}" class="{{ $aktif['lowongan'] ? $mOn : $mOff }}">Lowongan</a>
     <a href="{{ route('admin.penilaian.index') }}" class="{{ $aktif['penilaian'] ? $mOn : $mOff }}">Penilaian</a>
     <a href="{{ route('admin.presensi.index') }}" class="{{ $aktif['peserta'] ? $mOn : $mOff }}">Peserta &amp; Presensi</a>
+    <a href="{{ route('admin.pengaturan.index') }}" class="{{ $aktif['pengaturan'] ? $mOn : $mOff }}">Pengaturan</a>
 </div>
 
 @if (session('sukses_foto') || session('galat_foto'))
@@ -166,3 +171,4 @@
         if (toast) setTimeout(() => toast.remove(), 5000);
     })();
 </script>
+b
