@@ -1,0 +1,10 @@
+Letakkan font Verdana di folder ini (nama berkas huruf kecil):
+
+  verdana.ttf   (Regular, wajib)
+  verdanab.ttf  (Bold, wajib untuk judul dan teks tebal)
+  verdanai.ttf  (Italic, opsional)
+  verdanaz.ttf  (Bold Italic, opsional)
+
+Sumber di Windows: C:\Windows\Fonts\ (salin berkas dengan nama di atas).
+Verdana adalah font milik Microsoft, jadi tidak disertakan di proyek.
+Setelah berkas ada, PDF surat keterangan otomatis memakai Verdana. Bila belum ada, dipakai Helvetica.

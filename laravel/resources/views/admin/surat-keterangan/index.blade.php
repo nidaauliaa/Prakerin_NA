@@ -49,45 +49,63 @@
                             <td class="p-4">{{ $s->penempatan ?: '-' }}</td>
                             <td class="p-4">
                                 @if ($s->sudahDiunggah())
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">Sudah diunggah</span>
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 whitespace-nowrap">Sudah diunggah</span>
                                     <span class="block text-[11px] text-slate-400 mt-1">{{ $s->file_ttd_diunggah_pada?->format('d/m/Y H:i') }}</span>
                                 @else
-                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-500">Belum ada</span>
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-500 whitespace-nowrap">Belum ada</span>
                                 @endif
                             </td>
                             <td class="p-4">
-                                <span class="px-2 py-0.5 rounded text-[10px] font-bold {{ $s->terbit() ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">{{ $s->terbit() ? 'Terbit' : 'Draft' }}</span>
+                                <span class="px-2 py-0.5 rounded text-[10px] font-bold whitespace-nowrap {{ $s->terbit() ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">{{ $s->terbit() ? 'Terbit' : 'Draft' }}</span>
                             </td>
-                            <td class="p-4">
-                                <div class="flex items-center justify-end gap-1.5 flex-wrap">
-                                    <button type="button" onclick="bukaForm({{ $s->id }})" class="px-3 py-1.5 bg-slate-900 hover:bg-brand-blue text-white font-bold rounded-lg transition">Edit</button>
-                                    @if ($s->lengkap())
-                                        <a href="{{ route('admin.surat-keterangan.pdf', $s) }}" target="_blank" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg transition" title="Pratinjau PDF">PDF</a>
-                                        <a href="{{ route('admin.surat-keterangan.pdf', [$s, 'unduh' => 1]) }}" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg transition" title="Unduh untuk dicetak &amp; ditandatangani"><i class="fa-solid fa-print"></i> Unduh</a>
-                                    @endif
-                                    <button type="button" onclick="bukaUnggah({{ $s->id }})" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg transition" title="Unggah hasil scan yang sudah ditandatangani"><i class="fa-solid fa-upload"></i> {{ $s->sudahDiunggah() ? 'Ganti TTD' : 'Unggah TTD' }}</button>
-                                    @if ($s->sudahDiunggah())
-                                        <a href="{{ route('admin.surat-keterangan.berkas', $s) }}" target="_blank" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg transition">Lihat TTD</a>
-                                        <form method="POST" action="{{ route('admin.surat-keterangan.hapus-unggahan', $s) }}" onsubmit="return confirm('Hapus berkas bertanda tangan ini? Surat juga kembali menjadi draft.')">
-                                            @csrf
-                                            <button type="submit" class="px-3 py-1.5 bg-rose-100 hover:bg-rose-200 text-rose-700 font-bold rounded-lg transition" title="Hapus berkas"><i class="fa-solid fa-trash"></i></button>
-                                        </form>
-                                    @endif
-                                    <form method="POST" action="{{ route('admin.surat-keterangan.sinkron', $s) }}" onsubmit="return confirm('Ambil ulang nilai dari data penilaian terbaru?')">
-                                        @csrf
-                                        <button type="submit" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg transition" title="Perbarui nilai dari penilaian"><i class="fa-solid fa-rotate"></i></button>
-                                    </form>
-                                    @if ($s->terbit())
-                                        <form method="POST" action="{{ route('admin.surat-keterangan.tarik', $s) }}" onsubmit="return confirm('Tarik surat ini? Peserta tidak bisa melihatnya lagi sampai diterbitkan ulang.')">
-                                            @csrf
-                                            <button type="submit" class="px-3 py-1.5 rounded-lg font-bold bg-amber-100 text-amber-800 hover:bg-amber-200 transition">Tarik</button>
-                                        </form>
-                                    @else
+                            <td class="p-4 align-middle">
+                                @php
+                                    $ikon = 'h-8 w-8 inline-flex items-center justify-center text-slate-500 hover:bg-slate-100 hover:text-brand-blue transition';
+                                @endphp
+                                <div class="flex flex-col items-end gap-2">
+                                    {{-- Langkah berikutnya (satu tombol utama sesuai kondisi surat) --}}
+                                    @if (! $s->sudahDiunggah())
+                                        <button type="button" onclick="bukaUnggah({{ $s->id }})" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition whitespace-nowrap">
+                                            <i class="fa-solid fa-upload"></i> Unggah TTD
+                                        </button>
+                                    @elseif (! $s->terbit())
                                         <form method="POST" action="{{ route('admin.surat-keterangan.terbitkan', $s) }}">
                                             @csrf
-                                            <button type="submit" @disabled(! $s->sudahDiunggah()) title="{{ $s->sudahDiunggah() ? 'Tampilkan ke peserta' : 'Unggah berkas bertanda tangan dulu' }}" class="px-3 py-1.5 rounded-lg font-bold bg-emerald-600 text-white hover:bg-emerald-700 transition disabled:opacity-40 disabled:cursor-not-allowed">Terbitkan</button>
+                                            <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition whitespace-nowrap">
+                                                <i class="fa-solid fa-paper-plane"></i> Terbitkan
+                                            </button>
+                                        </form>
+                                    @else
+                                        <form method="POST" action="{{ route('admin.surat-keterangan.tarik', $s) }}" onsubmit="return confirm('Tarik surat ini? Peserta tidak bisa melihatnya lagi sampai diterbitkan ulang.')">
+                                            @csrf
+                                            <button type="submit" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition whitespace-nowrap">
+                                                <i class="fa-solid fa-rotate-left"></i> Tarik
+                                            </button>
                                         </form>
                                     @endif
+
+                                    {{-- Alat bantu: ikon saja, keterangan muncul saat kursor diarahkan --}}
+                                    <div class="inline-flex items-center rounded-xl border border-slate-200 bg-white divide-x divide-slate-200 overflow-hidden">
+                                        <button type="button" onclick="bukaForm({{ $s->id }})" class="{{ $ikon }}" title="Edit data surat" aria-label="Edit data surat"><i class="fa-solid fa-pen-to-square"></i></button>
+                                        @if ($s->lengkap())
+                                            <a href="{{ route('admin.surat-keterangan.pdf', $s) }}" target="_blank" class="{{ $ikon }}" title="Pratinjau PDF" aria-label="Pratinjau PDF"><i class="fa-solid fa-eye"></i></a>
+                                            <a href="{{ route('admin.surat-keterangan.pdf', [$s, 'unduh' => 1]) }}" class="{{ $ikon }}" title="Unduh PDF untuk dicetak &amp; ditandatangani" aria-label="Unduh PDF untuk dicetak"><i class="fa-solid fa-print"></i></a>
+                                        @endif
+                                        @if ($s->sudahDiunggah())
+                                            <a href="{{ route('admin.surat-keterangan.berkas', $s) }}" target="_blank" class="{{ $ikon }}" title="Lihat berkas bertanda tangan" aria-label="Lihat berkas bertanda tangan"><i class="fa-solid fa-file-signature"></i></a>
+                                            <button type="button" onclick="bukaUnggah({{ $s->id }})" class="{{ $ikon }}" title="Ganti berkas bertanda tangan" aria-label="Ganti berkas bertanda tangan"><i class="fa-solid fa-upload"></i></button>
+                                        @endif
+                                        <form method="POST" action="{{ route('admin.surat-keterangan.sinkron', $s) }}" class="inline-flex" onsubmit="return confirm('Ambil ulang nilai dari data penilaian terbaru?')">
+                                            @csrf
+                                            <button type="submit" class="{{ $ikon }}" title="Perbarui nilai dari penilaian" aria-label="Perbarui nilai dari penilaian"><i class="fa-solid fa-rotate"></i></button>
+                                        </form>
+                                        @if ($s->sudahDiunggah())
+                                            <form method="POST" action="{{ route('admin.surat-keterangan.hapus-unggahan', $s) }}" class="inline-flex" onsubmit="return confirm('Hapus berkas bertanda tangan ini? Surat juga kembali menjadi draft.')">
+                                                @csrf
+                                                <button type="submit" class="h-8 w-8 inline-flex items-center justify-center text-rose-500 hover:bg-rose-50 hover:text-rose-700 transition" title="Hapus berkas bertanda tangan" aria-label="Hapus berkas bertanda tangan"><i class="fa-solid fa-trash"></i></button>
+                                            </form>
+                                        @endif
+                                    </div>
                                 </div>
                             </td>
                         </tr>
