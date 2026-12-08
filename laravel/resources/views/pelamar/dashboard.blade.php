@@ -168,7 +168,7 @@
                                     <p class="mt-2 text-emerald-800/80 italic"><i class="fa-regular fa-clock mr-1"></i> Surat Balasan Prakerin akan segera diupload.</p>
                                 @endif
 
-                                @if ($l->dataMagang?->suratKeterangan?->terbit())
+                                @if ($l->dataMagang?->suratKeterangan?->tayang())
                                     <button type="button" data-buka-tab="surat-keterangan" class="inline-flex items-center gap-2 mt-3 ml-0 sm:ml-2 px-4 py-2 rounded-xl bg-white border border-emerald-300 text-emerald-800 hover:bg-emerald-100 font-bold transition shadow-sm">
                                         <i class="fa-solid fa-file-signature"></i> Surat Keterangan Prakerin sudah terbit
                                     </button>
@@ -262,7 +262,7 @@
                 @php
                     $sk = $l->dataMagang?->suratKeterangan;
                     $sk?->setRelation('dataMagang', $l->dataMagang);   // hindari query ulang di pratinjau
-                    $siap = $sk && $sk->terbit() && $sk->lengkap();
+                    $siap = $sk && $sk->tayang();   // hanya surat yang sudah ditandatangani basah & diunggah HRD
                 @endphp
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                     <div class="p-5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
@@ -273,7 +273,7 @@
                             </p>
                         </div>
                         @if ($siap)
-                            <a href="{{ route('pelamar.keterangan', $sk) }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
+                            <a href="{{ route('pelamar.keterangan', [$sk, 'unduh' => 1]) }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm">
                                 <i class="fa-solid fa-file-arrow-down"></i> Unduh PDF
                             </a>
                         @endif
@@ -281,13 +281,15 @@
 
                     @if ($siap)
                         <div class="p-5 sm:p-8 bg-slate-100">
-                            <div class="sk-kertas mx-auto max-w-[640px] bg-white shadow-md border border-slate-200 px-6 sm:px-12 py-10 text-[13px] leading-relaxed text-black">
-                                @include('surat.partials.keterangan-isi', ['surat' => $sk, 'cfg' => $cfgKeterangan, 'tanggal' => $tanggalSurat])
-                            </div>
+                            <iframe src="{{ route('pelamar.keterangan', $sk) }}" title="Surat Keterangan Prakerin" class="mx-auto block w-full max-w-[760px] h-[75vh] bg-white shadow-md border border-slate-200"></iframe>
+                            <p class="text-center text-[11px] text-slate-500 mt-3">
+                                Surat ini sudah ditandatangani. Kalau tidak tampil di perangkat Anda,
+                                <a href="{{ route('pelamar.keterangan', $sk) }}" target="_blank" class="font-bold text-emerald-700 hover:underline">buka di tab baru</a> atau gunakan tombol Unduh PDF.
+                            </p>
                         </div>
                     @elseif ($sk)
                         <div class="p-6 text-xs text-slate-500">
-                            <p><i class="fa-regular fa-clock mr-1"></i> Penilaian prakerin Anda sudah masuk. Surat keterangan sedang disiapkan HRD dan akan tampil di sini setelah diterbitkan.</p>
+                            <p><i class="fa-regular fa-clock mr-1"></i> Penilaian prakerin Anda sudah masuk. Surat keterangan sedang disiapkan HRD (dicetak dan ditandatangani) dan akan tampil di sini setelah diterbitkan.</p>
                         </div>
                     @else
                         <div class="p-6 text-xs text-slate-500">

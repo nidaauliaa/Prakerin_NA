@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Pelamar;
 use App\Http\Controllers\Controller;
 use App\Models\Lamaran;
 use App\Models\SuratKeterangan;
-use App\Services\SuratKeteranganPdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -46,7 +45,7 @@ class DashboardController extends Controller
             'sisa'     => max(0, \App\Models\Pelamar::MAKS_LAMARAN - $riwayat->count()),
             // Tab "Surat Keterangan": lamaran diterima beserta surat keterangan (bila sudah dibuat HRD)
             'keterangan' => $diterima,
-            'keteranganTerbit' => $diterima->filter(fn ($l) => $l->dataMagang?->suratKeterangan?->terbit())->count(),
+            'keteranganTerbit' => $diterima->filter(fn ($l) => $l->dataMagang?->suratKeterangan?->tayang())->count(),
             'cfgKeterangan' => config('prakerin.surat_keterangan'),
         ]);
     }
@@ -120,15 +119,27 @@ class DashboardController extends Controller
         return response()->download(Storage::disk('local')->path($surat->file_ttd_path), $nama, ['Content-Type' => 'application/pdf']);
     }
 
-    /** Unduh Surat Keterangan selesai prakerin (PDF) -- hanya milik sendiri dan sudah diterbitkan HRD. */
-    public function suratKeterangan(SuratKeterangan $surat)
+    /**
+     * Surat Keterangan selesai prakerin -- hanya milik sendiri, sudah diterbitkan, dan berkas yang SUDAH
+     * ditandatangani basah sudah diunggah HRD. Tanpa parameter tampil di halaman (pratinjau), ?unduh=1 untuk diunduh.
+     */
+    public function suratKeterangan(Request $request, SuratKeterangan $surat)
     {
         $milikSendiri = Lamaran::where('pelamar_id', Auth::guard('pelamar')->id())
             ->where('data_magang_id', $surat->data_magang_id)
             ->exists();
 
-        abort_unless($milikSendiri && $surat->terbit() && $surat->lengkap(), 404);
+        abort_unless($milikSendiri && $surat->tayang(), 404);
+        abort_unless(Storage::disk('local')->exists($surat->file_ttd_path), 404);
 
-        return SuratKeteranganPdf::respons($surat);
+        $surat->loadMissing('dataMagang');
+        $nama   = 'Surat-Keterangan-Prakerin-' . (Str::slug($surat->dataMagang->nama) ?: 'peserta') . '.pdf';
+        $header = ['Content-Type' => 'application/pdf'];
+
+        if ($request->boolean('unduh')) {
+            return response()->download(Storage::disk('local')->path($surat->file_ttd_path), $nama, $header);
+        }
+
+        return response()->file(Storage::disk('local')->path($surat->file_ttd_path), $header + ['Content-Disposition' => 'inline; filename="' . $nama . '"']);
     }
 }

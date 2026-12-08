@@ -306,6 +306,9 @@ Route::prefix('admin')
         Route::post('/surat-keterangan/{surat}/terbitkan', [SuratKeteranganController::class, 'terbitkan'])->name('surat-keterangan.terbitkan');
         Route::post('/surat-keterangan/{surat}/tarik', [SuratKeteranganController::class, 'tarik'])->name('surat-keterangan.tarik');
         Route::get('/surat-keterangan/{surat}/pdf', [SuratKeteranganController::class, 'pdf'])->name('surat-keterangan.pdf');
+        Route::post('/surat-keterangan/{surat}/unggah', [SuratKeteranganController::class, 'unggah'])->name('surat-keterangan.unggah');
+        Route::get('/surat-keterangan/{surat}/berkas', [SuratKeteranganController::class, 'berkas'])->name('surat-keterangan.berkas');
+        Route::post('/surat-keterangan/{surat}/hapus-unggahan', [SuratKeteranganController::class, 'hapusUnggahan'])->name('surat-keterangan.hapus-unggahan');
 
         // Kelola Lowongan
         Route::get('/lowongan', [LowonganAdminController::class, 'index'])->name('lowongan.index');

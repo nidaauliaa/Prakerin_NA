@@ -13,6 +13,7 @@ class SuratKeterangan extends Model
     protected $fillable = [
         'data_magang_id', 'nomor_surat', 'tanggal_surat', 'penempatan', 'tgl_mulai', 'tgl_selesai',
         'nilai_akhir', 'nilai_maks', 'predikat', 'jumlah_penilaian', 'status', 'diterbitkan_pada', 'diterbitkan_oleh',
+        'file_ttd_path', 'file_ttd_nama', 'file_ttd_diunggah_pada', 'file_ttd_diunggah_oleh',
     ];
 
     protected $casts = [
@@ -20,6 +21,7 @@ class SuratKeterangan extends Model
         'tgl_mulai'        => 'date',
         'tgl_selesai'      => 'date',
         'diterbitkan_pada' => 'datetime',
+        'file_ttd_diunggah_pada' => 'datetime',
         'nilai_akhir'      => 'float',
     ];
 
@@ -33,6 +35,18 @@ class SuratKeterangan extends Model
     public function terbit(): bool
     {
         return $this->status === 'terbit';
+    }
+
+    /** Sudah ada hasil scan surat yang ditandatangani basah (diunggah HRD). */
+    public function sudahDiunggah(): bool
+    {
+        return filled($this->file_ttd_path);
+    }
+
+    /** Yang boleh dilihat peserta: diterbitkan HRD DAN berkas bertanda tangan sudah ada. */
+    public function tayang(): bool
+    {
+        return $this->terbit() && $this->sudahDiunggah();
     }
 
     /** Syarat terbit: nomor, tanggal, penempatan, periode, dan nilai sudah ada. */
