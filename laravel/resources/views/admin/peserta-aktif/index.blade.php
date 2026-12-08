@@ -10,7 +10,9 @@
 <h1 class="text-2xl font-extrabold">Peserta Aktif</h1>
 <p class="text-xs text-slate-500 mt-1">Data magang yang masih berjalan: status ACTIVE dan tanggal selesai magang belum lewat.</p>
 </div>
-<a href="{{ route('admin.peserta.create') }}" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg px-4 py-2.5 shrink-0">+ Tambah Anak Magang</a>
+<div class="flex gap-2 shrink-0">
+<a href="{{ route('admin.peserta.create') }}" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg px-4 py-2.5">+ Tambah Anak Magang</a>
+</div>
 </div>
 
 <div class="grid grid-cols-2 md:grid-cols-4 gap-3 mt-6">

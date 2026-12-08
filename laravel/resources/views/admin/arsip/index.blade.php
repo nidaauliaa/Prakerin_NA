@@ -3,7 +3,9 @@
 @section('content')
 @php $inp='border border-slate-200 rounded-lg px-3 py-2 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-200'; @endphp
 
+<div class="flex items-start justify-between gap-4">
 <h1 class="text-2xl font-extrabold">Arsip Peserta</h1>
+</div>
 <p class="text-xs text-slate-500 mt-1">Peserta yang sudah tidak aktif (tanggal selesai magang sudah lewat, atau status bukan ACTIVE). Buka arsip untuk melihat presensi, tugas, dan laporan harian selama magang.</p>
 
 <div class="border border-slate-200 rounded-xl px-4 py-3 shadow-sm inline-block mt-5">

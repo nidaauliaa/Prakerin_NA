@@ -34,6 +34,7 @@ class PresensiExportController extends Controller
     {
         return view('admin.presensi.export', [
             'departemen' => Departemen::orderBy('nama')->pluck('nama'),
+            'departemenDb' => Departemen::orderBy('nama')->get(['id', 'nama']),
             'bulanDefault' => today()->format('Y-m'),
         ]);
     }
@@ -275,6 +276,13 @@ class PresensiExportController extends Controller
         }
         if ($sesi->contains(fn ($s) => $s->status !== 'hadir')) {
             return false;
+        }
+
+        // Satu sesi (mis. pagi saja) = masuk, kecuali ditahan karena lokasi mencurigakan dan belum di-ACC.
+        if ($sesi->count() === 1) {
+            $satu = $sesi->first();
+
+            return ! ($satu->status_persetujuan === 'menunggu' && filled($satu->catatan_approval));
         }
 
         // Pagi + sore baru dihitung masuk setelah sore di-ACC (opsional, lihat config prakerin.rekap_wajib_acc).
