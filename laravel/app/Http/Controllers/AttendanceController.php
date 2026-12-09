@@ -310,6 +310,19 @@ class AttendanceController extends Controller
                     0
                 );
 
+            // Ditahan karena lokasi mencurigakan (catatan_approval terisi) -> menunggu ACC HRD.
+            if (
+                $sesiHari->contains(
+                    fn ($s) => $s->status_persetujuan === 'menunggu'
+                        && filled($s->catatan_approval)
+                )
+            ) {
+                return [
+                    'kode' => 'perlu_acc',
+                    'tanda' => '!',
+                ];
+            }
+
             // Hari ini masih berjalan.
             if (
                 $tanggal->isToday()
@@ -321,9 +334,10 @@ class AttendanceController extends Controller
                 ];
             }
 
+            // Presensi 1 sesi (mis. pagi saja) tetap dihitung HADIR; HRD melihatnya sebagai Hadir + peringatan.
             return [
-                'kode' => 'perlu_acc',
-                'tanda' => '!',
+                'kode' => 'hadir',
+                'tanda' => '✓',
             ];
         }
 
@@ -606,7 +620,7 @@ class AttendanceController extends Controller
         }
 
         // Anti lokasi palsu: sinyal kuat = blokir, sinyal lemah = presensi ditahan untuk ACC admin.
-        $curiga = ['skor' => 0, 'alasan' => []];
+        $curiga = ['skor' => 0, 'alasan' => [], 'peringatan' => []];
 
         if (config('prakerin.anti_gps_palsu', true)) {
             $curiga = $this->cekGpsPalsu($user, $data, (array) ($data['gpsSampel'] ?? []));
@@ -825,9 +839,11 @@ class AttendanceController extends Controller
                                 ? 'auto'
                                 : 'menunggu',
 
-                        'catatan_approval' => empty($curiga['alasan'])
-                            ? null
-                            : 'Otomatis: lokasi mencurigakan (' . implode('; ', $curiga['alasan']) . ')',
+                        'catatan_approval' => ! empty($curiga['alasan'])
+                            ? 'Otomatis: lokasi mencurigakan (' . implode('; ', array_merge($curiga['alasan'], $curiga['peringatan'] ?? [])) . ')'
+                            : (! empty($curiga['peringatan'])
+                                ? 'Peringatan: ' . implode('; ', $curiga['peringatan'])
+                                : null),
                     ]);
                 }
             );
@@ -992,6 +1008,7 @@ class AttendanceController extends Controller
     {
         $skor = 0;
         $alasan = [];
+        $peringatan = [];
         $lat = (float) $data['lat'];
         $lng = (float) $data['lng'];
         $akurasi = (float) $data['akurasi'];
@@ -1144,7 +1161,9 @@ class AttendanceController extends Controller
             }
         }
 
-        // 11. Perangkat yang sama dipakai akun peserta lain dalam 24 jam (dugaan titip absen). Hanya menahan, tidak memblokir.
+        // 11. Perangkat yang sama dipakai akun peserta lain dalam 24 jam (dugaan titip absen).
+        //     Hanya PERINGATAN: dicatat dan ditampilkan ke admin, tetapi tidak menahan presensi (auto-ACC tetap jalan).
+        //     Skor tetap bertambah, jadi bila digabung sinyal lain tetap bisa memblokir.
         $deviceId = $data['deviceId'] ?? null;
         if ($deviceId && config('prakerin.perangkat_bersama_cek', true)) {
             $akunLain = SesiPresensi::where('device_id', $deviceId)
@@ -1156,11 +1175,11 @@ class AttendanceController extends Controller
 
             if ($akunLain > 0) {
                 $skor += 2;
-                $alasan[] = 'perangkat ini juga dipakai ' . $akunLain . ' akun peserta lain dalam 24 jam (dugaan titip absen)';
+                $peringatan[] = 'perangkat ini juga dipakai ' . $akunLain . ' akun peserta lain dalam 24 jam (dugaan titip absen)';
             }
         }
 
-        return ['skor' => $skor, 'alasan' => $alasan];
+        return ['skor' => $skor, 'alasan' => $alasan, 'peringatan' => $peringatan];
     }
 
     /**
@@ -1334,4 +1353,4 @@ class AttendanceController extends Controller
 
         return $path;
     }
-}
+}

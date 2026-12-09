@@ -138,6 +138,9 @@ class ArsipController extends Controller
                     $st = $x->status;
                 } elseif ($hari->isNotEmpty()) {
                     $st = 'hadir';
+                } elseif ($d->lt(today())) {
+                    // Hari kerja yang sudah lewat (lewat pukul 00:00) tanpa presensi sama sekali = alpha.
+                    $st = 'alpha';
                 }
             }
             $r['hari_kerja']++;

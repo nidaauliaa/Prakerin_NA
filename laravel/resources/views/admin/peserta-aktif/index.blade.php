@@ -11,6 +11,7 @@
 <p class="text-xs text-slate-500 mt-1">Data magang yang masih berjalan: status ACTIVE dan tanggal selesai magang belum lewat.</p>
 </div>
 <div class="flex gap-2 shrink-0">
+<a href="{{ route('admin.peserta.database', ['status' => 'aktif'] + request()->only('q', 'departemen_id', 'tipe')) }}" title="Unduh peserta aktif (mengikuti filter yang sedang dipakai) dalam format Excel" class="bg-green-600 hover:bg-green-700 text-white text-xs font-semibold rounded-lg px-4 py-2.5">⇩ Download Database</a>
 <a href="{{ route('admin.peserta.create') }}" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg px-4 py-2.5">+ Tambah Anak Magang</a>
 </div>
 </div>

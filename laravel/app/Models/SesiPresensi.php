@@ -23,8 +23,12 @@ class SesiPresensi extends Model
     ];
 
     /**
-     * Tandai presensi yang hanya 1 sesi pada $tanggal sebagai 'menunggu' ACC admin/HRD.
-     * Dipakai perintah presensi:tutup-hari dan penutupan otomatis. Aman dijalankan berulang.
+     * Presensi 1 sesi (hanya pagi atau hanya sore) TIDAK lagi ditahan "Menunggu ACC" saat hari ditutup.
+     * Hasilnya tetap Hadir dengan tanda peringatan (⚠) dan catatan "Belum absen sore".
+     *
+     * Metode ini sekarang hanya MEMULIHKAN baris lama yang dulu terlanjur dibalik ke 'menunggu' oleh penutupan hari.
+     * Cirinya: status 'menunggu' tanpa catatan_approval. Presensi yang ditahan karena lokasi mencurigakan selalu
+     * punya catatan_approval, jadi tidak ikut dipulihkan. Aman dijalankan berulang.
      */
     public static function tutupHari(Carbon $tanggal): int
     {
@@ -36,13 +40,41 @@ class SesiPresensi extends Model
 
         return static::whereDate('tanggal', $tanggal->toDateString())
             ->whereIn('user_id', $idSatuSesi)
-            ->where('status_persetujuan', 'auto')
-            ->update(['status_persetujuan' => 'menunggu']);
+            ->where('status_persetujuan', 'menunggu')
+            ->whereNull('catatan_approval')
+            ->update(['status_persetujuan' => 'auto']);
     }
 
     /**
-     * Penutupan hari otomatis untuk hosting tanpa cron/CLI (QC-098): hari ini (setelah sesi sore berakhir)
-     * dan beberapa hari kerja ke belakang. Dibatasi sekali per 10 menit; gagal pun tidak mengganggu halaman.
+     * Presensi yang dulu ditahan HANYA karena perangkat dipakai bersama kini cukup berupa peringatan.
+     * Baris lama (status 'menunggu' dengan satu-satunya alasan "perangkat ini juga dipakai ...") dikembalikan ke 'auto'
+     * dan alasannya disimpan sebagai "Peringatan:". Baris yang punya alasan lain (ada tanda ';') tidak disentuh.
+     */
+    public static function pulihkanPerangkatBersama(): int
+    {
+        $jumlah = 0;
+
+        static::where('status_persetujuan', 'menunggu')
+            ->where('catatan_approval', 'like', 'Otomatis: lokasi mencurigakan (perangkat ini juga dipakai%')
+            ->where('catatan_approval', 'not like', '%;%')
+            ->get()
+            ->each(function ($s) use (&$jumlah) {
+                $alasan = trim(substr($s->catatan_approval, strlen('Otomatis: lokasi mencurigakan (')), ' )');
+                $s->update([
+                    'status_persetujuan' => 'auto',
+                    'catatan_approval' => 'Peringatan: '.$alasan.')',
+                ]);
+                $jumlah++;
+            });
+
+        return $jumlah;
+    }
+
+    /**
+     * Perawatan otomatis untuk hosting tanpa cron/CLI: hari ini dan beberapa hari kerja ke belakang.
+     *  - memulihkan presensi 1 sesi yang dulu terlanjur "Menunggu ACC" (lihat tutupHari);
+     *  - menyusul auto-ACC untuk presensi pagi + sore yang bersih dan laporannya sudah masuk.
+     * Dibatasi sekali per 10 menit; gagal pun tidak mengganggu halaman.
      */
     public static function tutupHariOtomatis(int $hariKebelakang = 7): void
     {
@@ -53,17 +85,15 @@ class SesiPresensi extends Model
                 return;
             }
 
-            $jamTutup = (int) config('prakerin.jendela.sore.selesai', 18);
+            static::pulihkanPerangkatBersama();
 
             for ($i = 0; $i <= $hariKebelakang; $i++) {
                 $t = $sekarang->copy()->startOfDay()->subDays($i);
-                if ($i === 0 && $sekarang->hour < $jamTutup) {
-                    continue; // hari ini belum ditutup
-                }
                 if (! \App\Support\KalenderKerja::hariKerja($t)) {
                     continue;
                 }
                 static::tutupHari($t);
+                static::autoAccHari($t);
             }
         } catch (\Throwable $e) {
             report($e);
@@ -107,11 +137,20 @@ class SesiPresensi extends Model
             }
         }
 
-        DB::transaction(function () use ($sore, $lap) {
+        // Peringatan (mis. perangkat bersama) tidak menahan auto-ACC, tetapi tetap disimpan agar admin bisa melihatnya.
+        $peringatan = null;
+        foreach ([$sore, $pagi] as $s) {
+            if (str_contains((string) $s->catatan_approval, 'Peringatan:')) {
+                $peringatan = trim(substr((string) $s->catatan_approval, strpos((string) $s->catatan_approval, 'Peringatan:')));
+                break;
+            }
+        }
+
+        DB::transaction(function () use ($sore, $lap, $peringatan) {
             $sore->update([
                 'status_persetujuan' => 'disetujui',
                 'disetujui_oleh' => null,
-                'catatan_approval' => self::CATATAN_AUTO_ACC,
+                'catatan_approval' => self::CATATAN_AUTO_ACC.($peringatan ? ' — '.$peringatan : ''),
             ]);
             $lap->update([
                 'status_review' => 'disetujui',

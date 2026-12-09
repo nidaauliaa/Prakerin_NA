@@ -5,6 +5,7 @@
 
 <div class="flex items-start justify-between gap-4">
 <h1 class="text-2xl font-extrabold">Arsip Peserta</h1>
+<a href="{{ route('admin.peserta.database', ['status' => 'arsip']) }}" title="Unduh seluruh peserta di arsip dalam format Excel" class="shrink-0 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold rounded-lg px-4 py-2.5">⇩ Download Database</a>
 </div>
 <p class="text-xs text-slate-500 mt-1">Peserta yang sudah tidak aktif (tanggal selesai magang sudah lewat, atau status bukan ACTIVE). Buka arsip untuk melihat presensi, tugas, dan laporan harian selama magang.</p>
 

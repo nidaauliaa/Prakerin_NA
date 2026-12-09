@@ -28,7 +28,7 @@
     </div>
     <div class="flex gap-2 shrink-0">
       <a href="{{ route('admin.peserta.create') }}" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg px-4 py-2.5">+ Tambah Anak Magang</a>
-      <button type="button" @click="modal = 'accAll'" @disabled($stat['acc_lengkap'] === 0) title="Hanya presensi 2 sesi (pagi + sore). Presensi 1 sesi di-ACC manual." class="bg-gradient-to-r from-purple-600 to-violet-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold rounded-lg px-4 py-2.5">✓ Auto ACC ({{ $stat['acc_lengkap'] }})</button>
+      <button type="button" @click="modal = 'accAll'" @disabled($stat['acc_semua'] === 0) title="Menyetujui presensi pagi + sore (laporan menunggu), pagi saja, dan sore saja (tetap Hadir dengan peringatan)." class="bg-gradient-to-r from-purple-600 to-violet-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-semibold rounded-lg px-4 py-2.5">✓ Auto ACC ({{ $stat['acc_semua'] }})</button>
     </div>
   </div>
 
@@ -131,7 +131,7 @@
       </thead>
       <tbody class="divide-y divide-slate-100">
         @forelse($rows as $row)
-          <tr class="hover:bg-slate-50/60">
+          <tr @if($row['alasan_hover']) title="Belum ter-ACC otomatis:&#10;{{ $row['alasan_hover'] }}" @endif class="{{ $row['status'] === 'alpha' ? 'bg-red-50/60 hover:bg-red-50' : 'hover:bg-slate-50/60' }}">
             <td class="px-4 py-3">
               <div class="flex items-center gap-3">
                 @if($row['foto'])
@@ -153,8 +153,8 @@
                   <button type="button" @click="open('catatan', @js($row))" class="rounded-full bg-green-100 text-green-700 text-[10px] font-semibold px-2.5 py-1">✓ Disetujui{{ ($row['auto_acc'] ?? false) ? ' (otomatis)' : '' }}</button> @break
                 @case('ditolak')
                   <button type="button" @click="open('catatan', @js($row))" class="rounded-full bg-red-100 text-red-600 text-[10px] font-semibold px-2.5 py-1">✕ Ditolak</button> @break
-                @case('belum_absen_pulang')
-                  <span class="rounded-md bg-slate-100 text-slate-500 text-[10px] font-semibold px-2.5 py-1">Belum Absen Pulang</span> @break
+                @case('belum_absen_sore')
+                  <button type="button" @click="open('catatan', @js($row))" title="Klik untuk menyetujui presensi pagi" class="rounded-md bg-slate-100 text-slate-500 hover:bg-slate-200 text-[10px] font-semibold px-2.5 py-1">Belum absen sore</button> @break
                 @default
                   <span class="rounded-md bg-slate-100 text-slate-400 text-[10px] px-2.5 py-1">—</span>
               @endswitch
@@ -162,7 +162,7 @@
             <td class="px-4 py-3">
               @if($row['status'])
                 <span class="rounded-full text-[10px] font-semibold px-2.5 py-1 {{ $badge[$row['status']] ?? 'bg-slate-100' }}">● {{ ucfirst($row['status']) }}</span>
-                @if($row['warning'])<span title="Salah satu presensi (pagi/sore) kosong" class="text-amber-500">⚠</span>@endif
+                @if($row['warning'])<span title="{{ $row['peringatan'] ?? 'Salah satu presensi (pagi/sore) kosong' }}" class="text-amber-500">⚠ <span class="text-[10px] font-semibold">{{ $row['peringatan'] }}</span></span>@endif
               @else
                 <span class="rounded-full bg-slate-100 text-slate-400 text-[10px] px-2.5 py-1">● —</span>
               @endif
@@ -250,12 +250,21 @@
       <div class="flex items-center justify-between mt-4">
         <span class="text-[11px] font-semibold">Laporan kegiatan hari ini</span>
         <span x-show="r.catatan_state === 'menunggu_acc'" class="rounded-full bg-purple-100 text-purple-700 text-[10px] font-semibold px-2.5 py-0.5">● Menunggu ACC</span>
+        <span x-show="r.catatan_state === 'belum_absen_sore'" class="rounded-full bg-slate-100 text-slate-500 text-[10px] font-semibold px-2.5 py-0.5">Belum absen sore</span>
         <span x-show="r.catatan_state === 'disetujui'" class="rounded-full bg-green-100 text-green-700 text-[10px] font-semibold px-2.5 py-0.5" x-text="r.auto_acc ? '✓ Disetujui (otomatis)' : '✓ Disetujui'">✓ Disetujui</span>
         <span x-show="r.catatan_state === 'ditolak'" class="rounded-full bg-red-100 text-red-600 text-[10px] font-semibold px-2.5 py-0.5">✕ Ditolak</span>
       </div>
+      <div x-show="r.alasan_tahan && r.catatan_state === 'menunggu_acc'" class="mt-2 text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 whitespace-pre-line">
+        <b>Kenapa belum ACC otomatis:</b>
+        <span x-text="r.alasan_tahan"></span>
+      </div>
+      <div x-show="r.peringatan_lokasi" class="mt-2 text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 whitespace-pre-line">
+        <b>Peringatan (tidak menahan ACC):</b>
+        <span x-text="r.peringatan_lokasi"></span>
+      </div>
       <div class="mt-2 bg-purple-50 border border-purple-100 rounded-xl p-3 text-xs text-slate-700 whitespace-pre-line break-words [overflow-wrap:anywhere] min-h-[80px] max-h-48 overflow-y-auto">
         <template x-if="r.laporan"><span x-text="r.laporan"></span></template>
-        <template x-if="!r.laporan"><i class="text-slate-400">Laporan belum diisi.</i></template>
+        <template x-if="!r.laporan"><i class="text-slate-400" x-text="r.ada_sore ? 'Laporan belum diisi.' : 'Belum absen sesi sore, laporan belum ada.'"></i></template>
       </div>
       <div class="grid grid-cols-2 gap-2 mt-4">
         <button type="button" @click="modal = null" class="border border-slate-300 rounded-lg py-2.5 text-xs font-semibold">Tutup</button>
@@ -378,6 +387,14 @@
         <span x-show="r.catatan_state === 'disetujui'" class="rounded-full bg-green-100 text-green-700 text-[10px] font-semibold px-2.5 py-0.5" x-text="r.auto_acc ? '✓ Disetujui (otomatis)' : '✓ Disetujui'">✓ Disetujui</span>
         <span x-show="r.catatan_state === 'ditolak'" class="rounded-full bg-red-100 text-red-600 text-[10px] font-semibold px-2.5 py-0.5">✕ Ditolak</span>
       </div>
+      <div x-show="r.alasan_tahan && r.catatan_state === 'menunggu_acc'" class="mt-2 text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 whitespace-pre-line">
+        <b>Kenapa belum ACC otomatis:</b>
+        <span x-text="r.alasan_tahan"></span>
+      </div>
+      <div x-show="r.peringatan_lokasi" class="mt-2 text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 whitespace-pre-line">
+        <b>Peringatan (tidak menahan ACC):</b>
+        <span x-text="r.peringatan_lokasi"></span>
+      </div>
       <div class="mt-2 bg-purple-50 border border-purple-100 rounded-xl p-3 text-xs text-slate-700 whitespace-pre-line break-words [overflow-wrap:anywhere] min-h-[80px] max-h-48 overflow-y-auto">
         <template x-if="r.laporan"><span x-text="r.laporan"></span></template>
         <template x-if="!r.laporan"><i class="text-slate-400" x-text="r.ada_sore ? 'Laporan belum diisi.' : 'Belum absen sesi sore, laporan belum ada.'"></i></template>
@@ -411,16 +428,15 @@
       <input type="hidden" name="tanggal" value="{{ $tanggal->toDateString() }}">
       <input type="hidden" name="departemen" value="{{ request('departemen') }}">
       <input type="hidden" name="q" value="{{ request('q') }}">
-      <h3 class="font-bold text-sm">Auto ACC presensi 2 sesi?</h3>
+      <h3 class="font-bold text-sm">Auto ACC presensi?</h3>
       <p class="text-xs text-slate-600 mt-2 leading-relaxed">
-        <b>{{ $stat['acc_lengkap'] }} presensi 2 sesi</b> (pagi + sore) tanggal {{ $tanggal->translatedFormat('d F Y') }}{{ request('departemen') ? ' (' . request('departemen') . ')' : '' }}
-        akan disetujui sekaligus. Peserta yang laporannya belum diisi tidak ikut di-ACC.
+        Tanggal {{ $tanggal->translatedFormat('d F Y') }}{{ request('departemen') ? ' (' . request('departemen') . ')' : '' }} akan disetujui sekaligus:
       </p>
-      @if($stat['acc_manual'] > 0)
-        <p class="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 mt-2 leading-relaxed">
-          {{ $stat['acc_manual'] }} presensi 1 sesi (hanya pagi atau hanya sore) <b>tidak ikut</b>. ACC manual lewat popup Laporan masing-masing peserta.
-        </p>
-      @endif
+      <ul class="text-xs text-slate-600 mt-1.5 leading-relaxed list-disc pl-4">
+        <li><b>{{ $stat['acc_lengkap'] }} presensi 2 sesi</b> (pagi + sore, laporan sudah diisi)</li>
+        <li><b>{{ $stat['acc_pagi'] }} presensi pagi saja</b>: tetap <b>Hadir</b> dengan tanda peringatan ⚠ (belum absen sore)</li>
+        <li><b>{{ $stat['acc_sore'] }} presensi sore saja</b> (laporan sudah diisi): tetap <b>Hadir</b> dengan tanda peringatan ⚠ (belum absen pagi)</li>
+      </ul>
       <div class="flex justify-end gap-2 mt-4">
         <button type="button" @click="modal = null" class="border border-slate-300 rounded-lg px-4 py-2 text-xs font-semibold">Batal</button>
         <button type="submit" class="bg-gradient-to-r from-purple-600 to-violet-500 text-white rounded-lg px-4 py-2 text-xs font-semibold">✓ Ya, Auto ACC</button>
@@ -482,4 +498,4 @@
     };
   }
 </script>
-@endsection
+@endsection

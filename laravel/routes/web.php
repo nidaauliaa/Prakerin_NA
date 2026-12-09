@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\PresensiController;
 use App\Http\Controllers\Admin\PengaturanSitusController;
 use App\Http\Controllers\Admin\PesertaController;
 use App\Http\Controllers\Admin\PesertaKelolaController;
+use App\Http\Controllers\Admin\PesertaExportController;
 use App\Http\Controllers\Admin\PresensiExportController;
 use App\Http\Controllers\Admin\ZonaController;
 use App\Http\Controllers\Admin\PesertaAktifController;
@@ -258,6 +259,7 @@ Route::prefix('admin')
         Route::post('/peserta/import', [PesertaKelolaController::class, 'import'])->name('peserta.import');
         Route::post('/peserta/buat-akun', [PesertaKelolaController::class, 'buatAkunMassal'])->name('peserta.buat-akun');
         Route::get('/peserta/template', [PesertaKelolaController::class, 'template'])->name('peserta.template');
+        Route::get('/peserta/database', [PesertaExportController::class, 'download'])->name('peserta.database');
         Route::delete('/peserta/{peserta}/riwayat', [PesertaKelolaController::class, 'hapusRiwayat'])->name('peserta.riwayat.destroy');
         Route::delete('/peserta/{peserta}', [PesertaKelolaController::class, 'destroy'])->name('peserta.destroy');
         Route::post('/peserta/{peserta}/reset-password', [PesertaKelolaController::class, 'resetPassword'])->name('peserta.reset-password');

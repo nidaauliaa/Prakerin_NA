@@ -36,7 +36,10 @@
       <h1 class="text-2xl font-extrabold">Import Peserta Magang</h1>
       <p class="text-xs text-slate-500 mt-1">Tambah banyak peserta sekaligus menggunakan file Excel.</p>
     </div>
-    <a href="{{ route('admin.peserta.template') }}" class="shrink-0 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold rounded-lg px-4 py-2.5">⇩ Download Template</a>
+    <div class="flex gap-2 shrink-0">
+      <a href="{{ route('admin.peserta.database', ['status' => 'semua']) }}" title="Seluruh data peserta (aktif dan arsip) dalam format Excel" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold rounded-lg px-4 py-2.5">⇩ Download Database</a>
+      <a href="{{ route('admin.peserta.template') }}" class="bg-green-600 hover:bg-green-700 text-white text-xs font-semibold rounded-lg px-4 py-2.5">⇩ Download Template</a>
+    </div>
   </div>
 
   {{-- Pesan --}}
