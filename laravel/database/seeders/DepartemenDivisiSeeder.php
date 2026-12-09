@@ -34,94 +34,114 @@ class DepartemenDivisiSeeder extends Seeder
         }
     }
 
-    /** @return array<string, array<int, array{0:string,1:string}>>  departemen => [[section, jurusan], ...] */
+
+    /** @return array<string, array<int, array{0:string,1:string}>> departemen => [[section, jurusan], ...] */
     private function data(): array
     {
         return [
             'HC & GA' => [
-                ['HC Services', 'Mahasiswa Psikologi / Manajemen / Administrasi Bisnis / Ilmu Perkantoran Min Sem 5'],
-                ['HC R & D', 'Mahasiswa Psikologi / Manajemen SDM / Min Sem 5'],
-                ['SHE', 'Mahasiswa SHE / KESMAS Min Sem 5'],
-                ['Administrasi GA', 'Administrasi perkantoran / akuntansi Min Kelas XI'],
-                ['Bangunan', 'Teknik sipil/Arsitektur  / Bangunan'],
+                ['HC Services', 'Mahasiswa Jurusan Psikologi, Manajemen, Administrasi Bisnis, dan Ilmu Perkantoran (Minimal Semester 5)'],
+                ['HC R&D', 'Mahasiswa Jurusan Psikologi dan Manajemen SDM (Minimal Semester 5)'],
+                ['SHE', 'Mahasiswa Jurusan SHE dan Kesehatan Masyarakat (Minimal Semester 5)'],
+                ['Administrasi GA', 'Administrasi Perkantoran dan Akuntansi (Minimal Kelas XI)'],
+                ['Bangunan', 'Teknik Sipil, Arsitektur, dan Bangunan'],
             ],
+
             'SALES' => [
-                ['Sales Administration', 'Administrasi perkantoran / akuntansi Min Kelas XI'],
+                ['Sales Administration', 'Administrasi Perkantoran dan Akuntansi (Minimal Kelas XI)'],
             ],
+
             'ACCOUNTING' => [
                 ['Accounting Karoseri', 'Akuntansi'],
             ],
+
             'MARKETING' => [
-                ['Marketing Promosi', 'Mahasiswa Jur Ilmu Komunikasi / manajemen/DKV/Administrasi perkantoran/Ekonomi/Marketing Min Sem 5'],
+                ['Marketing Promosi', 'Mahasiswa Jurusan Ilmu Komunikasi, Manajemen, DKV, Administrasi Perkantoran, Ekonomi, dan Marketing (Minimal Semester 5)'],
             ],
+
             'PURCHASING KAROSERI' => [
-                ['Purchasing', 'Administrasi perkantoran / akuntansi Min Kelas XI'],
+                ['Purchasing', 'Administrasi Perkantoran dan Akuntansi (Minimal Kelas XI)'],
             ],
+
             'IT' => [
-                ['IT Hardware', 'TKTJ'],
-                ['IT Software', 'Teknologi Informasi/sistem Informasi / Teknik Informasi / Pemrograman Min Sem 5'],
+                ['IT Hardware', 'TKJ (Teknik Komputer dan Jaringan)'],
+                ['IT Software', 'Mahasiswa Jurusan Teknologi Informasi, Sistem Informasi, Teknik Informatika, dan Pemrograman (Minimal Semester 5)'],
             ],
+
             'FINANCE' => [
                 ['Finance', 'Akuntansi'],
             ],
+
             'QUALITY KAR' => [
-                ['Quality Control', 'Teknik Mesin / TKRO / Elektronika'],
-                ['ADMIN QA', 'Administrasi perkantoran / akuntansi Min Kelas XI'],
+                ['Quality Control', 'Teknik Mesin, TKRO, dan Elektronika'],
+                ['Admin QA', 'Administrasi Perkantoran dan Akuntansi (Minimal Kelas XI)'],
             ],
+
             'PRODUKSI BUS' => [
-                ['FINISHING BUS', 'Elektronika, Fabrikasi Logam Manufaktur, TBO, Mekatronika, TKRO Min Kelas XI'],
-                ['BODY BUS', 'Welding, Fabrikasi Logam Manufaktur, pemesinan, TBO, TKRO Min Kelas XI'],
+                ['Finishing Bus', 'Siswa SMK Jurusan Elektronika, Fabrikasi Logam dan Manufaktur, TBO, dan Mekatronika (Minimal Kelas XI)'],
+                ['Body Bus', 'Siswa SMK Jurusan Welding, Fabrikasi Logam dan Manufaktur, Pemesinan, TBO, dan TKRO (Minimal Kelas XI)'],
             ],
+
             'PRODUKSI BOX' => [
-                ['Body Box & HD', 'Welding, Fabrikasi Logam Manufaktur,pemesinan,TBO, TKRO Min Kelas XI'],
-                ['CAT & PUTTY BOX & HD', 'TBO / TKRO'],
-                ['Finishing Box & HD', 'Elektronika, Fabrikasi Logam Manufaktur, TBO, Mekatronika, Min Kelas XI'],
+                ['Body Box & HD', 'Siswa SMK Jurusan Welding, Fabrikasi Logam dan Manufaktur, Pemesinan, TBO, dan TKRO (Minimal Kelas XI)'],
+                ['Cat & Putty Box & HD', 'TBO dan TKRO'],
+                ['Finishing Box & HD', 'Siswa SMK Jurusan Elektronika, Fabrikasi Logam dan Manufaktur, TBO, dan Mekatronika (Minimal Kelas XI)'],
             ],
+
             'ENGINEERING KAROSERI' => [
-                ['ADMIN Engginering', 'Administrasi perkantoran / akuntansi Min Kelas XI'],
-                ['Product Eng', 'TEKNIK MESIN / TEKNOLOGI REKAYASA MANUFAKTUR/OTOMOTIF'],
-                ['Product development/RND', 'TEKNIK MESIN / TEKNOLOGI REKAYASA MANUFAKTUR/OTOMOTIF/DESAIN'],
-                ['Engineering process', 'TEKNIK MESIN / TEKNOLOGI REKAYASA MANUFAKTUR/OTOMOTIF/Elektronika'],
-                ['STICKER', 'DKV/TBO/Otomotif'],
-                ['Admin Maintenance', 'Administrasi perkantoran / akuntansi Min Kelas XI'],
-                ['Maintenance/PS', 'Teknik Mesin / Otomotif / Teknologi Rekayasa Manufaktur / Mekatronika / Elektronika'],
+                ['Admin Engineering', 'Administrasi Perkantoran dan Akuntansi (Minimal Kelas XI)'],
+                ['Product Engineering', 'Teknik Mesin, Teknologi Rekayasa Manufaktur, dan Otomotif'],
+                ['Product Development / R&D', 'Teknik Mesin, Teknologi Rekayasa Manufaktur, Otomotif, dan Desain'],
+                ['Engineering Process', 'Teknik Mesin, Teknologi Rekayasa Manufaktur, Otomotif, dan Elektronika'],
+                ['Sticker', 'DKV, TBO, dan Otomotif'],
+                ['Admin Maintenance', 'Administrasi Perkantoran dan Akuntansi (Minimal Kelas XI)'],
+                ['Maintenance / PS', 'Teknik Mesin, Otomotif, Teknologi Rekayasa Manufaktur, Mekatronika, dan Elektronika'],
             ],
+
             'PPID' => [
-                ['Gudang Logistik', 'All Jurusan'],
-                ['Gudang Kaca', 'All Jurusan'],
+                ['Gudang Logistik', 'Semua Jurusan'],
+                ['Gudang Kaca', 'Semua Jurusan'],
             ],
+
             'PRODUKSI MINIBUS' => [
-                ['FINISHING MINIBUS', 'Elektronika, Fabrikasi Logam Manufaktur, TBO, Mekatronika, Min Kelas XI'],
-                ['BODY MINIBUS', 'Welding, Fabrikasi Logam Manufaktur, pemesinan, TBO, TKRO Min Kelas XI'],
+                ['Finishing Minibus', 'Siswa SMK Jurusan Elektronika, Fabrikasi Logam dan Manufaktur, TBO, dan Mekatronika (Minimal Kelas XI)'],
+                ['Body Minibus', 'Siswa SMK Jurusan Welding, Fabrikasi Logam dan Manufaktur, Pemesinan, TBO, dan TKRO (Minimal Kelas XI)'],
             ],
+
             'COMPONENT KAROSERI' => [
-                ['Komponen', 'Pemesinan,Teknik fabrikasi logam manufaktur, mekatronika, TBO, TKRO Min Kelas XI'],
-                ['Fiber', 'Welding, TKRO Min Kelas XI'],
-                ['Admin', 'Administrasi perkantoran / akuntansi Min Kelas XI'],
-                ['Admin Fiber', 'Administrasi perkantoran / akuntansi Min Kelas XI'],
-                ['Vaccum/Furniture', 'Furniture / TKRO'],
-                ['Interior', 'Welding, TKRO, Fabrikasi Logam & Manufaktur'],
+                ['Komponen', 'Siswa SMK Jurusan Pemesinan, Teknik Fabrikasi Logam dan Manufaktur, Mekatronika, TBO, dan TKRO (Minimal Kelas XI)'],
+                ['Fiber', 'Siswa SMK Jurusan Welding dan TKRO (Minimal Kelas XI)'],
+                ['Admin', 'Administrasi Perkantoran dan Akuntansi (Minimal Kelas XI)'],
+                ['Admin Fiber', 'Administrasi Perkantoran dan Akuntansi (Minimal Kelas XI)'],
+                ['Vacuum / Furniture', 'Furniture dan TKRO'],
+                ['Interior', 'Welding, TKRO, dan Fabrikasi Logam dan Manufaktur'],
             ],
+
             'PRODUKSI STAMPING' => [
-                ['Produksi', 'Siswa SMK Jur Welding, Pemesinan, Fabrikasi Logam dan Manufaktur, TBO, TKR Min kelas XI'],
+                ['Produksi', 'Siswa SMK Jurusan Welding, Pemesinan, Fabrikasi Logam dan Manufaktur, TBO, dan TKR (Minimal Kelas XI)'],
             ],
+
             'TOOLING' => [
-                ['Tool Design', 'TEKNIK MESIN / TEKNOLOGI REKAYASA MANUFAKTUR / OTOMOTIF'],
-                ['Maintenance Die', 'TEKNIK MESIN / TEKNOLOGI REKAYASA MANUFAKTUR / OTOMOTIF'],
+                ['Tool Design', 'Teknik Mesin, Teknologi Rekayasa Manufaktur, dan Otomotif'],
+                ['Maintenance Die', 'Teknik Mesin, Teknologi Rekayasa Manufaktur, dan Otomotif'],
             ],
+
             'PLANT SERVICE' => [
-                ['Plant Service Stamping', 'Siswa SMK Jur Pemesinan, Teknik fabrikasi logam manufaktur, mekatronika, TKRO Min Kelas XI'],
-                ['Administrasi PS', 'Administrasi perkantoran / akuntansi Min Kelas XI'],
+                ['Plant Service Stamping', 'Siswa SMK Jurusan Pemesinan, Teknik Fabrikasi Logam dan Manufaktur, Mekatronika, dan TKRO (Minimal Kelas XI)'],
+                ['Administrasi PS', 'Administrasi Perkantoran dan Akuntansi (Minimal Kelas XI)'],
             ],
+
             'PPICD STAMPING' => [
-                ['PPC STAMPING', 'Siswa SMK Jur Pemesinan, Teknik fabrikasi logam manufaktur, mekatronika, TKRO Min Kelas XI'],
+                ['PPC Stamping', 'Siswa SMK Jurusan Pemesinan, Teknik Fabrikasi Logam dan Manufaktur, Mekatronika, dan TKRO (Minimal Kelas XI)'],
             ],
+
             'COMMERCIAL' => [
-                ['TRAILER', 'TKRO, Welding'],
-                ['SALES MRKT TRAILER', 'Administrasi perkantoran / akuntansi Min Kelas XI'],
+                ['Trailer', 'TKRO dan Welding'],
+                ['Sales & Marketing Trailer', 'Administrasi Perkantoran dan Akuntansi (Minimal Kelas XI)'],
             ],
+
             'QUALITY STT' => [
-                ['QUALITY', 'Teknik Mesin / Teknik Industri'],
+                ['Quality', 'Teknik Mesin dan Teknik Industri'],
             ],
         ];
     }
