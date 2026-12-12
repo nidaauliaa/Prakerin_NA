@@ -153,24 +153,22 @@
 
                 <!-- Media Sosial (diatur dari Admin > Pengaturan > Footer) -->
                 @php
-                    // Nomor WA -> format internasional untuk tautan wa.me (0812... menjadi 62812...)
-                    $wa = preg_replace('/\D+/', '', (string) $ftr['footer.whatsapp']);
-                    if (substr($wa, 0, 1) === '0') { $wa = '62' . substr($wa, 1); }
+                    $wa = '6281217609906';
+                    $emailSosial = 'prakerin.maj@gmail.com';
                     $ikonBulat = 'w-8 h-8 shrink-0 rounded-full bg-slate-800 flex items-center justify-center text-slate-300';
+                    $tautanSosial = [
+                        ['label' => 'WhatsApp', 'url' => "https://wa.me/$wa", 'icon' => 'fa-brands fa-whatsapp', 'external' => true],
+                        ['label' => 'Email', 'url' => "mailto:$emailSosial", 'icon' => 'fa-regular fa-envelope', 'external' => false],
+                        ['label' => 'LinkedIn', 'url' => 'https://www.linkedin.com/company/pt.-mekar-armada-jaya', 'icon' => 'fa-brands fa-linkedin-in', 'external' => true],
+                        ['label' => 'Instagram', 'url' => 'https://www.instagram.com/newarmada.official/', 'icon' => 'fa-brands fa-instagram', 'external' => true],
+                        ['label' => 'YouTube', 'url' => 'https://www.youtube.com/@NewArmadaKaroseri', 'icon' => 'fa-brands fa-youtube', 'external' => true],
+                    ];
                 @endphp
                 <div class="md:col-span-3 space-y-3">
                     <h4 class="text-white font-bold text-sm uppercase tracking-wider">Media Sosial</h4>
                     <ul class="space-y-2.5 text-sm text-slate-400">
-                        @if ($wa !== '')
-                            <li><a href="https://wa.me/{{ $wa }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 hover:text-white transition"><span class="{{ $ikonBulat }}"><i class="fa-brands fa-whatsapp"></i></span><span>{{ $ftr['footer.whatsapp'] }}</span></a></li>
-                        @endif
-                        @if (filled($ftr['footer.email']))
-                            <li><a href="mailto:{{ $ftr['footer.email'] }}" class="flex items-center gap-3 hover:text-white transition"><span class="{{ $ikonBulat }}"><i class="fa-regular fa-envelope"></i></span><span class="break-all">{{ $ftr['footer.email'] }}</span></a></li>
-                        @endif
-                        @foreach ([['footer.linkedin', 'fa-linkedin-in', 'LinkedIn'], ['footer.instagram', 'fa-instagram', 'Instagram'], ['footer.youtube', 'fa-youtube', 'YouTube']] as [$kunciSosmed, $ikonSosmed, $namaSosmed])
-                            @if (filled($ftr[$kunciSosmed]))
-                                <li><a href="{{ $ftr[$kunciSosmed] }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-3 hover:text-white transition"><span class="{{ $ikonBulat }}"><i class="fa-brands {{ $ikonSosmed }}"></i></span><span>{{ $namaSosmed }}</span></a></li>
-                            @endif
+                        @foreach ($tautanSosial as $tautan)
+                            <li><a href="{{ $tautan['url'] }}" @if ($tautan['external']) target="_blank" rel="noopener noreferrer" @endif class="flex items-center gap-3 hover:text-white transition"><span class="{{ $ikonBulat }}"><i class="{{ $tautan['icon'] }}"></i></span><span>{{ $tautan['label'] }}</span></a></li>
                         @endforeach
                     </ul>
                 </div>
