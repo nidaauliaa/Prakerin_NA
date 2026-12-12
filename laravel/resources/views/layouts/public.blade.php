@@ -164,7 +164,7 @@
                         ['label' => 'YouTube', 'url' => 'https://www.youtube.com/@NewArmadaKaroseri', 'icon' => 'fa-brands fa-youtube', 'external' => true],
                     ];
                 @endphp
-                <div class="md:col-span-3 space-y-3">
+                <div class="md:col-span-2 space-y-3">
                     <h4 class="text-white font-bold text-sm uppercase tracking-wider">Media Sosial</h4>
                     <ul class="space-y-2.5 text-sm text-slate-400">
                         @foreach ($tautanSosial as $tautan)
@@ -174,7 +174,7 @@
                 </div>
 
                 <!-- Alamat -->
-                <div class="md:col-span-3 space-y-2">
+                <div class="md:col-span-4 space-y-2">
                     <h4 class="text-white font-bold text-sm uppercase tracking-wider">Alamat</h4>
                     <p class="text-sm text-slate-400">{{ $ftr['footer.alamat'] }}</p>
                 </div>
